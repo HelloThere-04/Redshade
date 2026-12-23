@@ -7,7 +7,7 @@ const OURS = '[data-emb-ui]';
 const hasUrl = (s) => s.backgroundImage !== 'none' && /url\(|gradient\(/.test(s.backgroundImage);
 const parentOf = (e) => e.parentElement || (e.getRootNode() instanceof ShadowRoot ? e.getRootNode().host : null);
 
-function canvasColor() {
+export function canvasColor() {
   for (const e of [document.documentElement, document.body]) {
     if (!e) continue;
     const s = getComputedStyle(e);

@@ -1,5 +1,5 @@
 import { clean, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
-import { guard, GUARD_CSS, dynamic, filter, stylesAllowed, withoutTheme, setFetch } from './engines.js';
+import { guard, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
 import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText } from './measure.js';
 import { setRed } from './red.js';
 import { setImages, keepImages } from './images.js';
@@ -39,7 +39,8 @@ export function start(platform) {
     }
     st.engine = name; st.why = why;
     const c0 = performance.now();
-    if (name === 'dynamic') { dynamic.start(fixArg(), { black: st.settings.red >= 60 }); if (document.head) guard.clear(); }
+    // Remove our first paint sheet first, or the engine copies it into its theme.
+    if (name === 'dynamic') { if (document.head) guard.clear(); dynamic.start(fixArg(), { black: st.settings.red >= 60 }); guard.clear(); }
     else { guard.clear(); if (name === 'filter') filter.start(); }
     const c = performance.now() - c0; if (c > 40) note(`starting took ${Math.round(c)}ms`);
     extras();
@@ -81,7 +82,7 @@ export function start(platform) {
     st.looked = true; st.waiting = false;
     if (wants() && document.body && siteMode(st.settings, host) === 'auto' && !isPdf) {
       const c0 = performance.now(); let light = false;
-      st.native = withoutTheme(() => { light = saysLight(); return looksDark(); });
+      st.native = withoutTheme(() => { light = saysLight() || (sampleGrid().lightShare > 0.6 && document.body.textContent.length > 5000); return looksDark(); });
       st.solid = !st.native && light;
       st.sig = signature(); note(`first look (${when}): already dark ${st.native}, ${Math.round(performance.now() - c0)}ms`);
     }
@@ -118,6 +119,7 @@ export function start(platform) {
   let strikes = 0;
   function checkQuality(when) {
     if (st.engine !== 'dynamic' || st.settings.pins[host] || document.hidden || !document.body) return;
+    if (busy() && performance.now() - t0 < 15000) { clearTimeout(st.again); st.again = setTimeout(() => checkQuality(when + ', styles loaded'), 700); return; }
     const now = sampleText();
     const bad = now.filter((t) => t.ratio < 1.7);
     let broken = 0;
@@ -187,7 +189,7 @@ export function start(platform) {
 
   const at = (ms, f) => setTimeout(f, ms);
   // Slow pages: do not wait for the whole document once there is something to look at.
-  if (document.readyState === 'loading') { const iv = setInterval(() => { if (st.looked || document.readyState !== 'loading') clearInterval(iv); else if (performance.now() - t0 > 1500 && document.body?.scrollHeight > innerHeight / 2) { clearInterval(iv); ready.then(() => firstLook('slow page')); } }, 250); }
+  if (document.readyState === 'loading') { const iv = setInterval(() => { if (st.looked || document.readyState !== 'loading') clearInterval(iv); else if (performance.now() - t0 > 800 && document.body?.scrollHeight > innerHeight / 2) { clearInterval(iv); ready.then(() => firstLook('slow page')); } }, 250); }
   function domReady() {
     ready.then(() => {
       firstLook('dom'); extras();

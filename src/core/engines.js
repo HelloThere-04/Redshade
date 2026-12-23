@@ -39,7 +39,11 @@ export const guard = new Sheet('guard');
 
 /* ---------- 1. Dark Reader's dynamic engine ---------- */
 let fetcher = null;
-export function setFetch(f) { fetcher = f; DR.setFetchMethod(f); }
+let open = 0, lastDone = 0;
+const counted = (f) => async (u) => { open++; try { return await f(u); } finally { open--; lastDone = performance.now(); } };
+export function setFetch(f) { fetcher = counted(f); DR.setFetchMethod(fetcher); }
+// Still reading style sheets from other servers: too early to judge the result.
+export const busy = () => open > 0 || (lastDone > 0 && performance.now() - lastDone < 1200);
 export const dynamic = {
   name: 'dynamic',
   start(fix, { black = false } = {}) {
@@ -57,7 +61,7 @@ const FLIP = 'invert(1) hue-rotate(180deg)';
 const sheet = new Sheet('filter');
 const PICTURES = 'img,video,canvas,iframe,embed,object,svg image,[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]';
 export const FILTER_CSS = `@media screen{
-html{background-color:#fff!important;color-scheme:light!important;filter:${FLIP}!important;min-height:100%}
+html{${window.top === window ? 'background-color:#fff!important;min-height:100%;' : ''}color-scheme:light!important;filter:${FLIP}!important}
 :is(${PICTURES}){filter:${FLIP}!important}
 :is([style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]) :is(${PICTURES}){filter:none!important}
 :is(img,picture)[data-emb-logo]{filter:none!important}

@@ -24,7 +24,7 @@ final class TipJar {
 
     init() {
         updates = Task { [weak self] in
-            for await result in Transaction.updates { await self?.finish(result) }
+            for await result in StoreKit.Transaction.updates { await self?.finish(result) }
         }
     }
 

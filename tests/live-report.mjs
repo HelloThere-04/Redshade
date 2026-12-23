@@ -8,7 +8,7 @@ for (const r of rows) {
   const p = r.plain; if (p.fail || p.hang || p.len < 150 || /captcha|just a moment|access denied|are you a robot|attention required|blocked|verif/i.test(p.title)) { skipped.push(r.url + ' ' + (p.fail || p.title)); continue; }
   used++; const base = new Map(p.text.map((t) => [t[0], t[2]])), im0 = new Map(p.imgs.map((i) => [i[0], i.slice(1)])), d = [r.url];
   for (const m of M) {
-    const x = r[m], t = T[m]; if (x.fail || x.hang) { t.hang++; d.push(`${m}: ${x.fail || 'HANG'}`); continue; } t.n++;
+    const x = r[m], t = T[m]; if (!x) continue; if (x.fail || x.hang) { t.hang++; d.push(`${m}: ${x.fail || 'HANG'}`); continue; } t.n++;
     const both = x.text.filter((q) => base.has(q[0]) && base.get(q[0]) >= 3), bad = both.filter((q) => q[2] < 2);
     const ims = x.imgs.filter((q) => im0.has(q[0])), alt = ims.filter((q) => q.slice(1).some((c, i) => Math.abs(c - im0.get(q[0])[i]) > 30));
     const f = { bright: x.light > 0.25, unread: bad.length >= 3 && bad.length / both.length > 0.05, img: alt.length > 0 && alt.length / ims.length > 0.3 };

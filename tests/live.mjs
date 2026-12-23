@@ -5,7 +5,7 @@ const dir = path.join(import.meta.dirname, 'out', outName); fs.mkdirSync(dir, { 
 const read = (f) => fs.readFileSync(path.join(import.meta.dirname, 'out', f), 'utf8');
 const GMSHIM = `(()=>{const S={};window.GM={getValue:async(k,d)=>S[k]??d,setValue:async(k,v)=>{S[k]=v},xmlHttpRequest:o=>{window.__xhr(o.url).then(r=>{const by=Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0));o.onload({status:r.status,response:o.responseType==='blob'?new Blob([by],{type:r.type}):new TextDecoder().decode(by)})},o.onerror)}}})();`;
 const INVERT = `document.addEventListener('DOMContentLoaded',()=>{const s=new CSSStyleSheet();s.replaceSync('html{filter:invert(1) hue-rotate(180deg)!important;background:#fff}img,video,picture img,iframe{filter:invert(1) hue-rotate(180deg)!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]})`;
-const MODES = { plain: null, ours: GMSHIM + '\n' + read('under-test.live.js'), darkreader: read('darkreader-only.js'), invert: INVERT };
+const MODES = { plain: null, ours: GMSHIM + '\n' + read('under-test.js'), darkreader: read('darkreader-only.js'), invert: INVERT };
 const sites = read('../sites.txt').split('\n').filter((x) => x && (!only || x.includes(only)));
 const iphone = devices['iPhone 15'];
 const lum = (r, g, b) => { const f = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -37,7 +37,7 @@ async function visit(url, mode) {
   } catch (e) { return { fail: String(e).slice(0, 120) }; } finally { await deadline(c.close().catch(() => {}), 4000); }
 }
 for (let i = w; i < sites.length; i += n) {
-  const out = {}; for (const m of Object.keys(MODES)) { out[m] = await deadline(visit(sites[i], m), 75000, { hang: true }); if (out[m].hang) { await deadline(b.close().catch(() => {}), 3000); b = await webkit.launch(); } if (m === 'plain' && out.plain.fail) break; }
+  const out = {}; for (const m of process.env.ONLY?.split(',') || Object.keys(MODES)) { out[m] = await deadline(visit(sites[i], m), 75000, { hang: true }); if (out[m].hang) { await deadline(b.close().catch(() => {}), 3000); b = await webkit.launch(); } if (m === 'plain' && out.plain.fail) break; }
   fs.appendFileSync(path.join(dir, `r${w}.jsonl`), JSON.stringify({ url: sites[i], ...out }) + '\n');
   const o = out.ours || {}; console.log(sites[i], ['plain', 'ours', 'darkreader', 'invert'].map((m) => `${m}:${out[m]?.fail || (out[m]?.hang ? 'HANG' : out[m]?.light + '/' + out[m]?.block + 'ms')}`).join(' '), o.core?.e, o.core?.n, o.core?.why);
 }

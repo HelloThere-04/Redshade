@@ -3,8 +3,10 @@
 //  - white drawing areas (PDF viewers, editors) that fill the screen are inverted
 //  - optional: bright, mostly plain white pictures (scans, diagrams, screenshots) are dimmed
 import { Sheet } from './engines.js';
+import { parse, lightness } from './color.js';
+import { backdrop, canvasColor as pageColor } from './measure.js';
 const sheet = new Sheet('images');
-const CSS = 'img[data-emb-dim]{filter:brightness(.62)!important}img[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg)!important}';
+const CSS = 'img[data-emb-dim]{filter:brightness(.62)!important}img[data-emb-logo],svg[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg)!important}';
 const N = 32, seen = new WeakMap(), results = new Map();
 let io = null, mo = null, opts = { dim: false, logos: false, canvas: false }, load = null, canvasTimer = 0;
 
@@ -54,7 +56,23 @@ function checkCanvases() {
     } catch { /* protected drawing */ }
   }
 }
-const laterCanvas = () => { if (!canvasTimer) canvasTimer = setTimeout(() => { canvasTimer = 0; if (opts.canvas) checkCanvases(); }, 400); };
+// Logos drawn directly in the page with a fixed black colour.
+function checkSvgs() {
+  if (!opts.logos) return;
+  let n = 0;
+  for (const s of document.querySelectorAll('svg')) {
+    if (n > 60) break;
+    const r = s.getBoundingClientRect();
+    if (r.width < 14 || r.height < 14 || r.width > 420 || r.height > 140 || r.bottom < 0 || r.top > innerHeight * 1.5) continue;
+    if (s.hasAttribute('data-darkreader-inline-invert') || s.hasAttribute('data-emb-logo') || s.closest('[data-emb-ui]') || s.parentElement?.closest('svg')) continue;
+    n++;
+    const inks = [...s.querySelectorAll('path,rect,circle,polygon,ellipse,text')].slice(0, 12).flatMap((e) => { const c = getComputedStyle(e); return [c.fill, c.stroke].filter((x) => x && x !== 'none' && !x.startsWith('url')).map(parse).filter((x) => x[3] > 0.3); });
+    if (!inks.length || !inks.every((c) => lightness(c) < 0.25)) continue;
+    const bg = backdrop(s.parentElement, pageColor());
+    if (bg && lightness(bg) < 0.3) s.setAttribute('data-emb-logo', '');
+  }
+}
+const laterCanvas = () => { if (!canvasTimer) canvasTimer = setTimeout(() => { canvasTimer = 0; if (opts.canvas) { checkCanvases(); checkSvgs(); } }, 400); };
 
 const logoSized = (r, src) => r.height <= 140 && r.width <= 420 && /\.(svg|png|webp|gif)([?#]|$)|^data:image\/(svg|png|webp)|^blob:/i.test(src);
 async function check(img) {
