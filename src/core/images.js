@@ -12,11 +12,14 @@ const CSS = DIM + 'img[data-emb-dim]{filter:brightness(var(--emb-dim))!important
 const N = 32, seen = new WeakMap(), results = new Map();
 let io = null, mo = null, opts = { dim: false, logos: false, canvas: false }, load = null, canvasTimer = 0;
 
-// Average brightness 0..255 -> tenths of brightness to keep. 0: dark enough already.
+// Glare 0..255 (average, but the brightest third counts double) -> tenths of brightness
+// to keep. 0: dark enough already.
 const level = (mean) => { const n = Math.round(Math.max(4, 1050 / mean)); return n > 9 ? 0 : n; };
 
+const top = (l) => { l.sort((a, b) => b - a); const n = Math.max(1, Math.floor(l.length / 3)); let t = 0; for (let i = 0; i < n; i++) t += l[i]; return t / n; };
+
 export function classify(d) {
-  let clear = 0, sum = 0, solid = 0, dark = 0, white = 0, grey = 0;
+  const lights = []; let clear = 0, sum = 0, solid = 0, dark = 0, white = 0, grey = 0;
   const n = d.length / 4;
   for (let i = 0; i < d.length; i += 4) {
     const a = d[i + 3];
@@ -24,7 +27,7 @@ export function classify(d) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
     solid++;
     const L = (0.299 * r + 0.587 * g + 0.114 * b), sat = Math.max(r, g, b) - Math.min(r, g, b);
-    sum += L;
+    sum += L; lights.push(L);
     if (L < 90) dark++;
     if (sat < 40) grey++;
     if (Math.min(r, g, b) >= 244) white++;
@@ -32,7 +35,7 @@ export function classify(d) {
   return {
     logo: clear / n > 0.15 && solid / n > 0.01 && dark / solid > 0.75 && grey / solid > 0.6,
     bright: clear / n < 0.1 && white / n > 0.45,
-    dim: clear / n > 0.5 ? 0 : level(sum / solid),
+    dim: clear / n > 0.5 ? 0 : level((sum / solid + top(lights)) / 2),
   };
 }
 

@@ -54,7 +54,7 @@ export function sampleGrid(cols = 4, rows = 7) {
 }
 
 // Share of the page covered by large light blocks, also below the fold.
-function lightArea() {
+export function lightArea() {
   const W = innerWidth, doc = document.documentElement;
   const total = Math.max(1, W * Math.max(doc.scrollHeight, innerHeight));
   let light = 0, seen = 0;

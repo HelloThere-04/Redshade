@@ -17,7 +17,7 @@ whenRoot(() => {
       const css = await ask({ type: 'emb:read', url, kind: 'css' });
       if (css) return new Response(css.text, { headers: { 'content-type': css.type } });
       const img = await ask({ type: 'emb:read', url, kind: 'image' });
-      if (!img) throw new Error('not readable');
+      if (!img) return fetch(url);
       return new Response(Uint8Array.from(atob(img.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': img.type } });
     },
     loadImage: async (url) => { const r = await ask({ type: 'emb:read', url, kind: 'image' }); return r && new Blob([Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))], { type: r.type }); },

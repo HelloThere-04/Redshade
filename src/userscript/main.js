@@ -34,7 +34,7 @@ const refresh = () => show?.(settings, core?.report());
 const boot = () => { core = start({
   load,
   getFix: async (url) => findFix(FIXES, url),
-  fetch: async (url) => { const same = new URL(url, location.href).origin === location.origin; if (same) return fetch(url); return new Response(await request(url, 'blob').catch(() => request(url, 'text'))); },
+  fetch: async (url) => { const same = new URL(url, location.href).origin === location.origin; if (same) return fetch(url); return new Response(await request(url, 'blob').catch(() => request(url, 'text')).catch(() => fetch(url).then((r) => r.blob()))); },
   loadImage: async (url) => { try { const r = await request(url, 'blob'); return r instanceof Blob ? r : null; } catch { return null; } },
   setSite: (host, v) => { settings = clean(merge(settings, { sites: { [host]: v } })); store(); },
   remember: (host, e) => { settings = clean(merge(settings, { engines: { [host]: e } })); store(); },

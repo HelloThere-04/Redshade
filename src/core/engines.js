@@ -53,9 +53,9 @@ export function setFetch(f) { fetcher = counted(f); DR.setFetchMethod(fetcher); 
 export const busy = () => open > 0 || (lastDone > 0 && performance.now() - lastDone < 1200);
 export const dynamic = {
   name: 'dynamic',
-  start(fix, { black = false, text = 'normal' } = {}) {
+  start(fix, { text = 'normal' } = {}) {
     if (!fetcher) DR.setFetchMethod((u) => fetch(u));
-    DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: black ? '#000000' : BG, darkSchemeTextColor: TEXT[text].fg }, fix);
+    DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: BG, darkSchemeTextColor: TEXT[text].fg }, fix);
     softText(text, true);
   },
   stop() {

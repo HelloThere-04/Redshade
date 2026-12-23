@@ -2,10 +2,10 @@ import { redFilter } from '../core/redfilter.js';
 // The control panel. Used by the extension popup and by the test userscript.
 const T = {
   en: { dark: 'Dark mode', always: 'Always', system: 'Like system', site: 'This site', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim bright pictures', dimSub: 'The brighter, the more', more: 'More', engine: 'Method here', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
-    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it',
+    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOwn: 'Dark theme of the website', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it',
     'worked better here before': 'inverting worked better here', 'site blocks normal styles': 'this site blocks normal styles', 'text was unreadable': 'text was unreadable', 'large parts stayed white': 'large parts stayed white', 'page was too slow': 'page was too slow', 'chosen by you': 'chosen by you', 'PDF': 'PDF' },
   de: { dark: 'Dunkelmodus', always: 'Immer', system: 'Wie System', site: 'Diese Seite', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Helle Bilder dimmen', dimSub: 'Je heller, desto stärker', more: 'Mehr', engine: 'Methode hier', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
-    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen',
+    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOwn: 'Dunkles Design der Website', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen',
     'worked better here before': 'Umkehren klappte hier besser', 'site blocks normal styles': 'Seite blockiert normale Stile', 'text was unreadable': 'Text war unlesbar', 'large parts stayed white': 'grosse Teile blieben weiss', 'page was too slow': 'Seite war zu langsam', 'chosen by you': 'von dir gewählt', 'PDF': 'PDF' },
 };
 const lang = /^de/i.test(navigator.language) ? 'de' : 'en';
@@ -95,7 +95,7 @@ export function mount(root, { title, save, extra }) {
     status.replaceChildren();
     if (!r) { status.textContent = t('noPage'); return; }
     site.set(s.sites[r.host] || 'auto'); eng.set(s.pins[r.host] || 'auto');
-    const what = r.engine && r.native ? t('stSoft') : r.engine === 'filter' ? t('stFilter') : r.engine ? t('stDark') : r.native ? t('stNative') : r.why === 'you chose light' ? t('stChosen') : t('stOff');
+    const what = r.engine && r.native ? t('stSoft') : r.engine === 'filter' ? t('stFilter') : r.engine ? t('stDark') : r.native ? t(r.why === 'own theme' ? 'stOwn' : 'stNative') : r.why === 'you chose light' ? t('stChosen') : t('stOff');
     status.append(r.host ? r.host + ': ' : '', what); if (r.engine === 'filter' && T[lang][r.why]) status.append(': ' + t(r.why));
   };
 }

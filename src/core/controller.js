@@ -1,7 +1,8 @@
 import { clean, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
 import { guard, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
-import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText } from './measure.js';
+import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText, lightArea } from './measure.js';
 import { setRed, keepRed } from './red.js';
+import { ownTheme } from './sitetheme.js';
 import { setImages, keepImages } from './images.js';
 
 const HINT = '__emb';
@@ -28,7 +29,8 @@ export function start(platform) {
   if (platform.fetch) setFetch(platform.fetch);
 
   const OURS = '[data-emb-ui]';
-  const fixArg = () => { const f = st.fix || {}; return { invert: [], css: '', ignoreImageAnalysis: [], ignoreCSSUrl: [], disableStyleSheetsProxy: false, disableCustomElementRegistryProxy: false, ...f, ignoreInlineStyle: [...(f.ignoreInlineStyle || []), OURS] }; };
+  const fixArg = () => { const f = st.fix || {}; return { invert: [], ignoreImageAnalysis: [], ignoreCSSUrl: [], disableStyleSheetsProxy: false, disableCustomElementRegistryProxy: false, ...f, css: (f.css || '') + (top ? ' html,body{background-color:#000!important}' : ''), ignoreInlineStyle: [...(f.ignoreInlineStyle || []), OURS] }; };
+  const own = ownTheme(host);
   const wants = () => wantsDark(st.settings, host, sys.matches) && !(isPdf && !st.settings.pdf);
 
   function run(name, why) {
@@ -40,7 +42,7 @@ export function start(platform) {
     st.engine = name; st.why = why;
     const c0 = performance.now();
     // Remove our first paint sheet first, or the engine copies it into its theme.
-    if (name === 'dynamic') { if (document.head) guard.clear(); dynamic.start(fixArg(), { black: st.settings.red >= 60, text: st.settings.text }); guard.clear(); }
+    if (name === 'dynamic') { if (document.head) guard.clear(); dynamic.start(fixArg(), { text: st.settings.text }); guard.clear(); }
     else { guard.clear(); if (name === 'filter') filter.start({ text: st.settings.text }); }
     const c = performance.now() - c0; if (c > 40) note(`starting took ${Math.round(c)}ms`);
     extras();
@@ -70,12 +72,13 @@ export function start(platform) {
   }
 
   function apply(reason) {
-    if (!wants()) { st.native = false; run(null, reason === 'boot' ? 'off' : reason); return; }
-    if (siteMode(st.settings, host) === 'auto' && st.native) {
+    if (!wants()) { own.off(); st.native = false; run(null, reason === 'boot' ? 'off' : reason); return; }
+    if (st.settings.pins[host] || st.noOwn) own.off(); else if (own.on()) st.native = true;
+    if ((siteMode(st.settings, host) === 'auto' || own.active()) && st.native) {
       // Dark sites stay as they are, unless softer text was asked for: then only the main
       // engine may help, because inverting would turn them light.
       if (st.settings.text !== 'normal' && !st.noSoft && !isPdf && !tooHeavy() && stylesAllowed()) run('dynamic', 'softer text');
-      else run(null, 'site is already dark');
+      else run(null, own.active() ? 'own theme' : 'site is already dark');
       return;
     }
     if (!st.looked && !isPdf && !st.engine) { guard.set(GUARD_CSS); st.waiting = true; return; }
@@ -86,6 +89,7 @@ export function start(platform) {
   function firstLook(when) {
     if (st.looked) return;
     st.looked = true; st.waiting = false;
+    if (own.active()) { st.sig = signature(); apply('first look'); return; }
     if (wants() && document.body && siteMode(st.settings, host) === 'auto' && !isPdf) {
       const c0 = performance.now(); let light = false;
       st.native = withoutTheme(() => { light = saysLight() || (sampleGrid().lightShare > 0.6 && document.body.textContent.length > 5000); return looksDark(); });
@@ -119,6 +123,7 @@ export function start(platform) {
     if (st.native && !dark && justSwitched() && keepLight()) return;
     if (dark !== st.native) {
       note(`already dark: ${dark} (${when})`);
+      if (!dark && own.active()) { st.noOwn = true; own.off(); }
       st.native = dark; apply('site is already dark'); st.sig = signature();
     }
   }
@@ -149,6 +154,7 @@ export function start(platform) {
     if (!top || siteMode(st.settings, host) !== 'auto') return false;
     st.settings = clean({ ...st.settings, sites: { ...st.settings.sites, [host]: 'off' } });
     st.native = false; tap = { t: -1e9 };
+    own.off(true);
     note('light mode chosen on the site itself');
     platform.setSite?.(host, 'off');
     run(null, 'you chose light');
@@ -171,7 +177,7 @@ export function start(platform) {
     note(`check ${when}: text ${now.length}, unreadable ${broken}, white ${Math.round(g.lightShare * 100)}%`);
     let why = null;
     if (broken >= 4 && broken / now.length >= 0.2) why = 'text was unreadable';
-    else if (g.known >= 8 && g.lightShare >= 0.45) why = 'large parts stayed white';
+    else if (g.known >= 8 && g.lightShare >= 0.45 || lightArea() >= 0.5) why = 'large parts stayed white';   // also behind a consent window
     if (!why) { strikes = 0; return; }
     // A page in the middle of an animation can look broken for a moment: look twice.
     if (++strikes < 2) { setTimeout(() => checkQuality('second look'), 700); return; }
@@ -271,7 +277,7 @@ export function start(platform) {
     const before = st.settings;
     st.settings = clean(raw);
     const a = before, b = st.settings;
-    const same = a.on === b.on && a.when === b.when && a.pdf === b.pdf && a.text === b.text && a.sites[host] === b.sites[host] && a.pins[host] === b.pins[host] && (a.red >= 60) === (b.red >= 60);
+    const same = a.on === b.on && a.when === b.when && a.pdf === b.pdf && a.text === b.text && a.sites[host] === b.sites[host] && a.pins[host] === b.pins[host];
     if (same) { extras(); return; }
     if (a.sites[host] !== b.sites[host] || a.on !== b.on || a.when !== b.when) st.native = false;
     if (document.body) st.looked = true;
