@@ -1,0 +1,47 @@
+# Working Title
+
+Dark mode for every website in Safari on iPhone and iPad, plus a red mode that turns the whole page pure red on black for the night.
+
+Free. No account, no ads, no tracking, no locked features.
+
+## What it does
+
+- **Dark mode on every site.** Pages that are already dark are recognised and left alone. Each site can be set to Auto, On or Off.
+- **Two methods.** Dark Reader's engine recolours the page. If the result is unreadable, stays white or would freeze the page, a simpler method takes over by itself and is remembered for that site.
+- **Red from 0 to 100 %.** At 100 % green and blue are exactly 0, for text, pictures and videos.
+- **Pictures stay as they are.** Dark logos are made visible. If you want, plain white images such as scans are dimmed.
+- **Dark first paint**, to avoid the white flash.
+
+## What it cannot do
+
+- Safari decides when an extension may start. A short flash can still happen, above all right after Safari opens.
+- Safari's own pages, its menus and the full-screen video player cannot be changed.
+- Red on black has a contrast of 5.25:1 at most, so grey text looks faint in red mode.
+- Like with any such extension, a website could notice that its colours were changed.
+- Some sites need a fix of their own. Please open an issue with the address.
+
+## Privacy
+
+Everything stays on your device. The extension has no server. The only requests it makes re-read style sheets and pictures that the open page already uses, because it needs to know their colours. A test fails if anything else is requested.
+
+## Build and test
+
+    npm ci
+    npx playwright install webkit chromium
+    node scripts/get-fixtures.mjs
+    npm test                    # WebKit stress tests
+    node tests/extension.mjs    # the finished extension
+    node tests/live.mjs         # live websites, compared with other methods
+
+The iPhone app is built by GitHub Actions, see `.github/workflows/ios.yml`. The name and bundle ID are in `config/app.json`.
+
+## Support
+
+<!-- Put the PayPal link below -->
+If you like it, you can [send a tip with PayPal](#support).
+
+## Credits and licences
+
+The dark mode engine and the list of site fixes come from [Dark Reader](https://github.com/darkreader/darkreader), copyright Dark Reader Ltd., MIT License, see [vendor/darkreader/LICENSE](vendor/darkreader/LICENSE). This project is not made or endorsed by Dark Reader Ltd.
+
+There is no licence for the rest of the code yet, so all rights are reserved.

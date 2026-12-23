@@ -1,0 +1,84 @@
+# Mac jobs run only when started by hand or by a tag, never for pull requests.
+# So nobody else's code can ever see the signing secrets.
+name: iPhone and iPad
+on:
+  workflow_dispatch:
+    inputs:
+      upload: { description: Upload to TestFlight, type: boolean, default: false }
+  push: { tags: ['testflight-*'] }
+permissions: { contents: read }
+concurrency: { group: ios, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: ${{ (inputs.upload || github.ref_type == 'tag') && 'testflight' || 'check' }}
+    env:
+      UPLOAD: ${{ inputs.upload || github.ref_type == 'tag' }}
+    defaults:
+      run: { shell: 'bash -eo pipefail {0}' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && node scripts/project.mjs
+      - run: brew install xcodegen && xcodegen generate
+      - name: Compile for the simulator (no signing)
+        run: xcodebuild -project App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Check that all secrets exist
+        if: env.UPLOAD == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERT_BASE64: ${{ secrets.APPLE_CERT_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROFILE_APP_BASE64: ${{ secrets.APPLE_PROFILE_APP_BASE64 }}
+          APPLE_PROFILE_EXTENSION_BASE64: ${{ secrets.APPLE_PROFILE_EXTENSION_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          for n in APPLE_TEAM_ID APPLE_CERT_BASE64 APPLE_CERT_PASSWORD APPLE_PROFILE_APP_BASE64 APPLE_PROFILE_EXTENSION_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY_BASE64; do
+            [ -n "${!n}" ] || { echo "::error::Secret $n is missing"; exit 1; }
+          done
+      - name: Install certificate and profiles
+        if: env.UPLOAD == 'true'
+        env:
+          CERT: ${{ secrets.APPLE_CERT_BASE64 }}
+          PASS: ${{ secrets.APPLE_CERT_PASSWORD }}
+          PROF: ${{ secrets.APPLE_PROFILE_APP_BASE64 }}
+          PROFX: ${{ secrets.APPLE_PROFILE_EXTENSION_BASE64 }}
+          KEY: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          umask 077
+          T="${RUNNER_TEMP:?}"; K="$T/sign.keychain-db"; KP="$(uuidgen)"
+          printf %s "$CERT" | base64 --decode > "$T/c.p12"
+          printf %s "$KEY" | base64 --decode > "$T/key.p8"
+          security create-keychain -p "$KP" "$K"
+          security set-keychain-settings -lut 3600 "$K"
+          security unlock-keychain -p "$KP" "$K"
+          security import "$T/c.p12" -k "$K" -P "$PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$K" > /dev/null
+          security list-keychains -d user -s "$K"
+          D="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; mkdir -p "$D"
+          for p in PROF PROFX; do
+            printf %s "${!p}" | base64 --decode > "$T/$p.mobileprovision"
+            security cms -D -i "$T/$p.mobileprovision" > "$T/$p.plist"
+            cp "$T/$p.mobileprovision" "$D/$(/usr/libexec/PlistBuddy -c 'Print UUID' "$T/$p.plist").mobileprovision"
+            echo "${p}_NAME=$(/usr/libexec/PlistBuddy -c 'Print Name' "$T/$p.plist")" >> "$GITHUB_ENV"
+          done
+      - name: Archive and upload
+        if: env.UPLOAD == 'true'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          T="${RUNNER_TEMP:?}"
+          node scripts/sign.mjs "$TEAM" "$PROF_NAME" "$PROFX_NAME" "$T/export.plist"
+          xcodegen generate
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$T/App.xcarchive" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive | tail -60
+          xcodebuild -exportArchive -archivePath "$T/App.xcarchive" -exportPath "$T/out" -exportOptionsPlist "$T/export.plist" -authenticationKeyPath "$T/key.p8" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" | tail -60
+      # The whole Mac is thrown away after the job, so no key files stay behind.
+      - name: Lock the keychain
+        if: always() && env.UPLOAD == 'true'
+        run: security delete-keychain "${RUNNER_TEMP:?}/sign.keychain-db" || true

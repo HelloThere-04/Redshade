@@ -1,0 +1,121 @@
+import * as DR from 'darkreader';
+
+import { BG, FG, GUARD_CSS_TEXT } from './guard.js';
+export const GUARD_CSS = GUARD_CSS_TEXT('html');
+
+// Dark Reader hides its own sheets from the page. Keep the original accessor.
+const native = Object.getOwnPropertyDescriptor(Document.prototype, 'adoptedStyleSheets')
+  || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Document.prototype), 'adoptedStyleSheets');
+const adopted = () => [...(native ? native.get.call(document) : document.adoptedStyleSheets)];
+const adopt = (list) => { if (native) native.set.call(document, list); else document.adoptedStyleSheets = list; };
+
+// A style that also works on sites whose security policy blocks <style> elements.
+export class Sheet {
+  constructor(name) { this.name = name; }
+  set(css) {
+    if (!this.s) {
+      try { this.s = new CSSStyleSheet(); } catch { this.s = null; }
+    }
+    if (this.s) {
+      this.s.replaceSync(css);
+      if (!adopted().includes(this.s)) adopt([...adopted(), this.s]);
+      this.s.disabled = false;
+    } else {
+      this.el ||= Object.assign(document.createElement('style'), { className: 'emb-' + this.name });
+      this.el.textContent = css;
+      if (!this.el.isConnected) (document.head || document.documentElement).append(this.el);
+    }
+    this.active = true;
+  }
+  keep() { if (this.active && this.s && !adopted().includes(this.s)) adopt([...adopted(), this.s]); }
+  toggle(on) { if (this.s) this.s.disabled = !on; else if (this.el?.sheet) this.el.sheet.disabled = !on; }
+  clear() {
+    if (this.s) adopt(adopted().filter((x) => x !== this.s));
+    this.el?.remove(); this.active = false;
+  }
+}
+
+export const guard = new Sheet('guard');
+
+/* ---------- 1. Dark Reader's dynamic engine ---------- */
+let fetcher = null;
+export function setFetch(f) { fetcher = f; DR.setFetchMethod(f); }
+export const dynamic = {
+  name: 'dynamic',
+  start(fix, { black = false } = {}) {
+    if (!fetcher) DR.setFetchMethod((u) => fetch(u));
+    DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: black ? '#000000' : BG, darkSchemeTextColor: FG }, fix);
+  },
+  stop() {
+    if (DR.isEnabled()) DR.disable();
+    for (const a of ['data-darkreader-mode', 'data-darkreader-scheme', 'data-darkreader-proxy-injected']) document.documentElement.removeAttribute(a);
+  },
+};
+
+/* ---------- 2. Fallback: invert the page, turn pictures back ---------- */
+const FLIP = 'invert(1) hue-rotate(180deg)';
+const sheet = new Sheet('filter');
+const PICTURES = 'img,video,canvas,iframe,embed,object,svg image,[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]';
+export const FILTER_CSS = `@media screen{
+html{background-color:#fff!important;color-scheme:light!important;filter:${FLIP}!important;min-height:100%}
+:is(${PICTURES}){filter:${FLIP}!important}
+:is([style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]) :is(${PICTURES}){filter:none!important}
+:is(img,picture)[data-emb-logo]{filter:none!important}
+canvas[data-emb-canvas]{filter:none!important}
+:fullscreen,:fullscreen *{filter:none!important}
+[data-emb-ui]{filter:none!important}
+}`;
+export const filter = {
+  name: 'filter',
+  start() { sheet.set(FILTER_CSS); document.documentElement.setAttribute('data-emb-filter', ''); },
+  stop() { sheet.clear(); document.documentElement.removeAttribute('data-emb-filter'); },
+  keep() { sheet.keep(); },
+};
+
+// Strict sites (Content-Security-Policy) only accept style elements that carry the
+// page's own one-time code. Reuse it for our colour styles. Scripts never get it.
+let nonce = '';
+const make = document.createElement;
+document.createElement = function (tag, ...rest) {
+  const e = make.call(this, tag, ...rest);
+  if (nonce && String(tag).toLowerCase() === 'style') e.nonce = nonce;
+  return e;
+};
+export function stylesAllowed() {
+  const works = () => {
+    const s = document.createElement('style');
+    s.textContent = 'x-emb{color:red}';
+    (document.head || document.documentElement).append(s);
+    const ok = !!s.sheet && s.sheet.cssRules.length === 1;
+    s.remove();
+    return ok;
+  };
+  if (works()) return true;
+  const codes = new Set([...document.querySelectorAll('style[nonce],link[nonce],script[nonce]')].map((e) => e.nonce).filter(Boolean));
+  for (const c of [...codes].slice(0, 3)) { nonce = c; if (works()) return true; }
+  nonce = '';
+  return false;
+}
+
+// Look at the page as the site made it, without painting in between.
+const still = new Sheet('still');
+export function withoutTheme(fn) {
+  const off = [];
+  for (const e of document.querySelectorAll('style.darkreader')) if (e.sheet && !e.sheet.disabled) { e.sheet.disabled = true; off.push(e.sheet); }
+  const mine = [];
+  for (const s of adopted()) {
+    let t = ''; try { t = s.cssRules[0]?.selectorText || ''; } catch { /* foreign */ }
+    if (t.startsWith('#__darkreader') && !s.disabled) { s.disabled = true; mine.push(s); }
+  }
+  const g = guard.active, f = sheet.active;
+  if (g) guard.toggle(false);
+  if (f) sheet.toggle(false);
+  still.set('*,*::before,*::after{transition:none!important}');
+  try { return fn(); } finally {
+    off.forEach((s) => { s.disabled = false; }); mine.forEach((s) => { s.disabled = false; });
+    if (g) guard.toggle(true);
+    if (f) sheet.toggle(true);
+    void document.documentElement.offsetWidth;
+    still.clear();
+  }
+}

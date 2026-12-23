@@ -1,0 +1,104 @@
+// Pictures stay as they are. Two exceptions:
+//  - dark transparent logos would vanish on a dark page, so they are flipped
+//  - white drawing areas (PDF viewers, editors) that fill the screen are inverted
+//  - optional: bright, mostly plain white pictures (scans, diagrams, screenshots) are dimmed
+import { Sheet } from './engines.js';
+const sheet = new Sheet('images');
+const CSS = 'img[data-emb-dim]{filter:brightness(.62)!important}img[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg)!important}';
+const N = 32, seen = new WeakMap(), results = new Map();
+let io = null, mo = null, opts = { dim: false, logos: false, canvas: false }, load = null, canvasTimer = 0;
+
+export function classify(d) {
+  let clear = 0, solid = 0, dark = 0, white = 0, grey = 0;
+  const n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3];
+    if (a < 40) { clear++; continue; }
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    solid++;
+    const L = (0.299 * r + 0.587 * g + 0.114 * b), sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (L < 90) dark++;
+    if (sat < 40) grey++;
+    if (Math.min(r, g, b) >= 244) white++;
+  }
+  return {
+    logo: clear / n > 0.15 && solid / n > 0.01 && dark / solid > 0.75 && grey / solid > 0.6,
+    bright: clear / n < 0.1 && white / n > 0.45,
+  };
+}
+
+async function pixels(img) {
+  const c = new OffscreenCanvas(N, N).getContext('2d', { willReadFrequently: true });
+  try { c.drawImage(img, 0, 0, N, N); return c.getImageData(0, 0, N, N).data; } catch { /* other origin */ }
+  if (!load) return null;
+  const c2 = new OffscreenCanvas(N, N).getContext('2d', { willReadFrequently: true });
+  const blob = await load(img.currentSrc || img.src);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
+  try {
+    const i = new Image(); i.src = url; await i.decode();
+    c2.drawImage(i, 0, 0, N, N); return c2.getImageData(0, 0, N, N).data;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// Canvases are painted late and repainted often, so look a few times and after scrolling.
+function checkCanvases() {
+  for (const c of document.querySelectorAll('canvas')) {
+    const r = c.getBoundingClientRect();
+    if (r.width < innerWidth * 0.6 || r.height < 250 || r.bottom < -200 || r.top > innerHeight * 2) continue;
+    try {
+      const x = new OffscreenCanvas(N, N).getContext('2d', { willReadFrequently: true });
+      x.drawImage(c, 0, 0, N, N);
+      const k = classify(x.getImageData(0, 0, N, N).data);
+      c.toggleAttribute('data-emb-canvas', k.bright);
+    } catch { /* protected drawing */ }
+  }
+}
+const laterCanvas = () => { if (!canvasTimer) canvasTimer = setTimeout(() => { canvasTimer = 0; if (opts.canvas) checkCanvases(); }, 400); };
+
+const logoSized = (r, src) => r.height <= 140 && r.width <= 420 && /\.(svg|png|webp|gif)([?#]|$)|^data:image\/(svg|png|webp)|^blob:/i.test(src);
+async function check(img) {
+  const src = img.currentSrc || img.src;
+  if (!src || seen.get(img) === src || !img.complete || !img.naturalWidth) return;
+  const r = img.getBoundingClientRect();
+  if (r.width < 12 || r.height < 12) return;
+  const maybeLogo = opts.logos && logoSized(r, src), maybeDim = opts.dim && r.width >= 60 && r.height >= 40;
+  if (!maybeLogo && !maybeDim) return;
+  seen.set(img, src);
+  let k = results.get(src);
+  if (!k) {
+    try { const d = await pixels(img); k = d ? classify(d) : {}; } catch { k = {}; }
+    if (results.size > 500) results.clear();
+    results.set(src, k);
+  }
+  img.toggleAttribute('data-emb-logo', !!(k.logo && opts.logos && maybeLogo));
+  img.toggleAttribute('data-emb-dim', !!(k.bright && opts.dim));
+}
+
+function add(root) {
+  if (root.nodeName === 'IMG') io.observe(root);
+  root.querySelectorAll?.('img').forEach((i) => io.observe(i));
+}
+export function setImages(o, loader) {
+  load = loader;
+  const changed = o.dim !== opts.dim || o.logos !== opts.logos;
+  if (o.canvas && !opts.canvas) { sheet.set(CSS); [0, 1000, 2500, 5000].forEach((t) => setTimeout(laterCanvas, t)); addEventListener('scroll', laterCanvas, { passive: true, capture: true }); }
+  if (!o.canvas && opts.canvas) { removeEventListener('scroll', laterCanvas, { capture: true }); document.querySelectorAll('[data-emb-canvas]').forEach((e) => e.removeAttribute('data-emb-canvas')); }
+  opts = o;
+  if (!o.dim && !o.logos) { stopImages(); if (!o.canvas) sheet.clear(); return; }
+  sheet.set(CSS);
+  if (changed) { stopWatching(); document.querySelectorAll('[data-emb-dim],[data-emb-logo]').forEach((e) => { e.removeAttribute('data-emb-dim'); e.removeAttribute('data-emb-logo'); seen.delete(e); }); }
+  if (io) return;
+  io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { if (e.target.complete) check(e.target); } }, { rootMargin: '300px' });
+  mo = new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'attributes') { seen.delete(m.target); check(m.target); } else m.addedNodes.forEach((n) => n.nodeType === 1 && add(n)); } });
+  mo.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
+  document.addEventListener('load', onLoad, true);
+  add(document);
+}
+const onLoad = (e) => { if (e.target?.nodeName === 'IMG') check(e.target); };
+function stopWatching() { io?.disconnect(); mo?.disconnect(); io = mo = null; document.removeEventListener('load', onLoad, true); }
+function stopImages() {
+  stopWatching();
+  document.querySelectorAll('[data-emb-dim],[data-emb-logo]').forEach((e) => { e.removeAttribute('data-emb-dim'); e.removeAttribute('data-emb-logo'); seen.delete(e); });
+}
+export const keepImages = () => sheet.keep();

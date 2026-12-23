@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+App.xcodeproj/
+project.yml
+tests/out/
+tests/real/
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+.env*
+.DS_Store

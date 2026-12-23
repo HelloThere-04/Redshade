@@ -1,0 +1,32 @@
+import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path'; import { parseFixes } from './fixes.mjs';
+const root = path.resolve(import.meta.dirname, '..'); process.chdir(root);
+const cfg = JSON.parse(fs.readFileSync('config/app.json')), pkg = JSON.parse(fs.readFileSync('package.json'));
+const { fixes } = parseFixes();
+const POPULAR = /(^|[.*])(google|youtube|wikipedia|github|reddit|amazon|nytimes|bbc|cnn|theguardian|20min|blick|srf|nzz|tagesanzeiger|watson|digitec|galaxus|ricardo|zalando|ebay|aliexpress|ikea|microsoft|office|live|apple|x|twitter|facebook|instagram|linkedin|stackoverflow|stackexchange|notion|figma|trello|slack|discord|twitch|netflix|spotify|booking|airbnb|paypal|duckduckgo|bing|medium|substack|quora|pinterest|etsy|imdb|fandom|sbb|post|migros|coop|spiegel|zeit|heise|golem|w3schools|mozilla|openai|chatgpt|claude|cloudflare|netlify|whatsapp|telegram|tiktok|tutti|comparis|swisscom|ethz|epfl|archive|arxiv|steampowered|ycombinator|theverge|arstechnica|macrumors|9to5mac)\./;
+const subset = [fixes[0], ...fixes.slice(1).filter((f) => f.url.some((u) => POPULAR.test(u)))];
+const virtual = (data) => ({ name: 'fixes', setup(b) { b.onResolve({ filter: /^virtual:fixes$/ }, (a) => ({ path: a.path, namespace: 'v' })); b.onLoad({ filter: /.*/, namespace: 'v' }, () => ({ contents: JSON.stringify(data), loader: 'json' })); } });
+const quiet = { name: 'quiet', setup(b) { b.onLoad({ filter: /darkreader\.mjs$/ }, async (a) => ({ contents: fs.readFileSync(a.path, 'utf8'), loader: 'js' })); } };
+const LICENSE = fs.readFileSync('vendor/darkreader/LICENSE', 'utf8').trim();
+const NOTICE = `Dark mode engine and site fixes: Dark Reader, https://github.com/darkreader/darkreader\n\n${LICENSE}`;
+const common = { bundle: true, format: 'iife', target: ['safari26'], legalComments: 'none', define: { __THUNDERBIRD__: 'false' }, logLevel: 'warning' };
+fs.mkdirSync('dist', { recursive: true }); fs.mkdirSync('tests/out', { recursive: true });
+
+const head = `// ==UserScript==
+// @name         Dark and red mode (test)
+// @description  Test version: dark mode for every site, plus a pure red mode
+// @version      ${pkg.version}
+// @match        *://*/*
+// @run-at       document-start
+// @inject-into  content
+// @weight       999
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @grant        GM.xmlHttpRequest
+// ==/UserScript==
+/*
+${NOTICE}
+*/`;
+for (const [out, test] of [['dist/dark-red-test.user.js', 'false'], ['tests/out/under-test.js', 'true']]) await build({ ...common, define: { ...common.define, __TEST__: test }, entryPoints: ['src/userscript/main.js'], outfile: out, minify: true, charset: 'utf8', banner: { js: head }, plugins: [virtual(subset), quiet] });
+await build({ ...common, entryPoints: ['tests/live-entry.js'], outfile: 'tests/out/darkreader-only.js', plugins: [virtual(fixes), quiet] });
+console.log('userscript', (fs.statSync('dist/dark-red-test.user.js').size / 1024).toFixed(0) + ' KB', 'fixes', subset.length);
+if (fs.existsSync('src/extension/background.js')) (await import('./build-extension.mjs')).default({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE });

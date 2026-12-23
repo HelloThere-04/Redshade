@@ -1,0 +1,346 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "A sip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Schluck"
+          }
+        }
+      }
+    },
+    "Half a cup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine halbe Tasse"
+          }
+        }
+      }
+    },
+    "A whole coffee": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein ganzer Kaffee"
+          }
+        }
+      }
+    },
+    "Dark mode for every website, and pure red for the night.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkelmodus für jede Website und reines Rot für die Nacht."
+          }
+        }
+      }
+    },
+    "Working in Safari": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft in Safari"
+          }
+        }
+      }
+    },
+    "Almost there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast geschafft"
+          }
+        }
+      }
+    },
+    "Switched off in Safari": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Safari ausgeschaltet"
+          }
+        }
+      }
+    },
+    "Switch it on in Safari": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Safari einschalten"
+          }
+        }
+      }
+    },
+    "%lld pages darkened, counted only on this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Seiten abgedunkelt, nur auf diesem Gerät gezählt"
+          }
+        }
+      }
+    },
+    "Allow it on all websites, then open any page.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube alle Websites und öffne dann eine Seite."
+          }
+        }
+      }
+    },
+    "This takes three taps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das dauert drei Taps."
+          }
+        }
+      }
+    },
+    "Open Safari settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari-Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Open Settings, Apps, Safari, Extensions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Einstellungen, Apps, Safari, Erweiterungen."
+          }
+        }
+      }
+    },
+    "Tap this app and turn on Allow Extension.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf diese App und schalte «Erweiterung erlauben» ein."
+          }
+        }
+      }
+    },
+    "Set All Websites to Allow.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stelle «Alle Websites» auf «Erlauben»."
+          }
+        }
+      }
+    },
+    "iOS warns that the extension can read web pages. It has to, because it recolours them. Nothing it reads leaves your device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS warnt, dass die Erweiterung Webseiten lesen kann. Das muss sie, weil sie sie umfärbt. Nichts davon verlässt dein Gerät."
+          }
+        }
+      }
+    },
+    "Change it while you browse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Surfen anpassen"
+          }
+        }
+      }
+    },
+    "In Safari, tap the page menu next to the address, then this app. There you find the red slider and the switch for each website.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe in Safari auf das Seitenmenü neben der Adresse und dann auf diese App. Dort findest du den Rot-Regler und den Schalter für jede Website."
+          }
+        }
+      }
+    },
+    "Private by design": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privat von Grund auf"
+          }
+        }
+      }
+    },
+    "No account, no ads, no tracking, no server. The extension only re-reads style sheets and pictures that the page itself already uses.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Konto, keine Werbung, kein Tracking, kein Server. Die Erweiterung liest nur Stile und Bilder nochmals, die die Seite selbst schon benutzt."
+          }
+        }
+      }
+    },
+    "%lld pages darkened so far": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon %lld Seiten abgedunkelt"
+          }
+        }
+      }
+    },
+    "This app is free and stays free. If you like it, there is a small tip jar below. You will not be asked again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App ist gratis und bleibt es. Wenn sie dir gefällt, findest du unten eine kleine Trinkgeldkasse. Du wirst nicht nochmals gefragt."
+          }
+        }
+      }
+    },
+    "Show me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigen"
+          }
+        }
+      }
+    },
+    "No thanks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein danke"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        }
+      }
+    },
+    "Licences": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenzen"
+          }
+        }
+      }
+    },
+    "Thank you!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke!"
+          }
+        }
+      }
+    },
+    "That really makes my day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das freut mich riesig."
+          }
+        }
+      }
+    },
+    "Tips unlock nothing. Everything here is already yours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinkgeld schaltet nichts frei. Alles hier gehört dir schon."
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Leave a tip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinkgeld geben"
+          }
+        }
+      }
+    },
+    "That did not work. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat nicht geklappt. Bitte versuche es später nochmals."
+          }
+        }
+      }
+    },
+    "Waiting for approval.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf Genehmigung."
+          }
+        }
+      }
+    },
+    "The tip jar is not available right now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Trinkgeldkasse ist gerade nicht verfügbar."
+          }
+        }
+      }
+    }
+  }
+}

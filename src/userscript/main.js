@@ -1,0 +1,84 @@
+// Test version for the Userscripts app. Same core as the real extension.
+import { start, whenRoot } from '../core/controller.js';
+import { clean } from '../core/settings.js';
+import { findFix } from '../core/sitefix.js';
+import { onRaise, raiseAll } from '../core/red.js';
+import { mount, merge, addCss } from '../ui/panel.js';
+import FIXES from 'virtual:fixes';
+
+const KEY = 'settings', LAB = 'lab';
+let settings = clean(null), lab = { method: 'blend', strip: false, corner: 'right' };
+const isTop = window.top === window;
+const gm = typeof GM === 'undefined' ? null : GM;
+
+const request = (url, type) => new Promise((ok, no) => {
+  if (!gm?.xmlHttpRequest) return no(new Error('no request'));
+  gm.xmlHttpRequest({ url, method: 'GET', responseType: type, onload: (r) => (r.status >= 200 && r.status < 400 ? ok(r.response ?? r.responseText) : no(new Error(r.status))), onerror: no, ontimeout: no, timeout: 8000 });
+});
+async function load() {
+  const [s, l] = await Promise.all([gm.getValue(KEY, null), gm.getValue(LAB, null)]);
+  settings = clean(typeof s === 'string' ? JSON.parse(s) : s);
+  if (l) lab = { ...lab, ...(typeof l === 'string' ? JSON.parse(l) : l) };
+  return settings;
+}
+let show = null, core = null, timer = 0;
+const store = () => gm.setValue(KEY, JSON.stringify(settings));
+function save(patch, live) {
+  settings = clean(merge(settings, patch));
+  core?.update(settings); refresh();
+  clearTimeout(timer); timer = setTimeout(store, live ? 250 : 0);
+}
+const refresh = () => show?.(settings, core?.report());
+
+const boot = () => { core = start({
+  load,
+  getFix: async (url) => findFix(FIXES, url),
+  fetch: async (url) => { const same = new URL(url, location.href).origin === location.origin; if (same) return fetch(url); return new Response(await request(url, 'blob').catch(() => request(url, 'text'))); },
+  loadImage: async (url) => { try { const r = await request(url, 'blob'); return r instanceof Blob ? r : null; } catch { return null; } },
+  remember: (host, e) => { settings = clean(merge(settings, { engines: { [host]: e } })); store(); },
+  onState: () => refresh(),
+  redMethod: () => lab.method, strip: () => lab.strip,
+});
+core?.ready.then(() => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui, { once: true }); else ui(); }); };
+
+function ui() {
+  if (!isTop || !document.body || document.querySelector('[data-emb-ui=panel]')) return;
+  const host = document.createElement('div');
+  host.setAttribute('data-emb-ui', 'panel');
+  const place = () => { host.style.cssText = `all:initial;position:fixed;display:block;z-index:2147483646;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;bottom:calc(env(safe-area-inset-bottom) + 14px);${lab.corner}:12px`; };
+  place();
+  const root = host.attachShadow({ mode: 'closed' });
+  addCss(root, `button.dot{display:block;width:44px;height:44px;border-radius:50%;border:1px solid #fff3;padding:0;background:linear-gradient(135deg,#1b1718 50%,#c8402c 50%);box-shadow:0 2px 10px #0008;opacity:.72;margin:0}
+.box{position:absolute;bottom:54px;${lab.corner}:0;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 160px);overflow:auto;border-radius:20px;box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
+.box.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.lab2{padding:12px 0 4px;font-size:14px;color:#aaa09c}.lab2 label{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:#f1ebe8}
+.lab2 select,.lab2 button{font:inherit;min-height:40px;border-radius:10px;border:0;background:#262122;color:#f1ebe8;padding:0 10px}.lab2 button{width:100%;margin-top:8px}`);
+  const box = document.createElement('div'); box.className = 'box';
+  const dot = document.createElement('button'); dot.className = 'dot'; dot.setAttribute('aria-label', 'Dark and red mode');
+  const x = document.createElement('div'); x.className = 'lab2';
+  x.innerHTML = `<div>Test options (not in the final app)</div>
+<label>Red method<select id=m><option value=blend>A: layers</option><option value=svg>B: filter</option></select></label>
+<label>Toolbar colour strip<input id=s type=checkbox class=sw></label>
+<button id=c>Copy test report</button>`;
+  const q = (id) => x.querySelector('#' + id), keep = () => { gm.setValue(LAB, JSON.stringify(lab)); core.extras(); };
+  q('m').value = lab.method; q('s').checked = lab.strip;
+  q('m').onchange = () => { lab.method = q('m').value; keep(); };
+  q('s').onchange = () => { lab.strip = q('s').checked; keep(); };
+  q('c').onclick = async () => {
+    const r = core.report();
+    const txt = [`site: ${location.origin}`, `engine: ${r.engine} (${r.why}) already dark: ${r.native}`, `mode: ${r.mode} red: ${settings.red} method: ${lab.method} strip: ${lab.strip}`, `iOS: ${navigator.userAgent}`, `system dark: ${matchMedia('(prefers-color-scheme: dark)').matches}`, ...r.log].join('\n');
+    try { await navigator.clipboard.writeText(txt); q('c').textContent = 'Copied'; } catch { prompt('Copy:', txt); }
+    setTimeout(() => { q('c').textContent = 'Copy test report'; }, 1500);
+  };
+  const toggle = (o = !box.classList.contains('open')) => { box.classList.toggle('open', o); if (o) refresh(); };
+  root.append(box, dot);
+  show = mount(box, { title: 'Dark & red (test)', save, extra: x, onClose: () => toggle(false) });
+  dot.onclick = () => toggle();
+  document.documentElement.append(host);
+  const up = () => { if (settings.red && lab.method === 'blend' && host.showPopover) { host.popover = 'manual'; try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch { /* gone */ } } };
+  onRaise.add(up); if (settings.red) raiseAll();
+  new MutationObserver(() => { if (!host.isConnected) document.documentElement.append(host); }).observe(document.documentElement, { childList: true });
+  refresh();
+}
+whenRoot(boot);
+if (__TEST__) window.__core = () => ({ ...core.report(), settings }), window.__save = save;

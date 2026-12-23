@@ -1,0 +1,26 @@
+{
+  "name": "safari-dark-red",
+  "version": "0.1.0",
+  "description": "",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node tests/run.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "darkreader": "^4.9.135"
+  },
+  "devDependencies": {
+    "bootstrap": "^5.3.9",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.66.1"
+  },
+  "type": "module",
+  "private": true
+}
