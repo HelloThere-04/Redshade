@@ -1,3 +1,4 @@
+import { redFilter } from '../core/redfilter.js';
 // The control panel. Used by the extension popup and by the test userscript.
 const T = {
   en: { dark: 'Dark mode', always: 'Always', system: 'Like system', site: 'This site', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim white images', dimSub: 'Scans and diagrams, not photos', more: 'More', engine: 'Method here', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
@@ -12,7 +13,7 @@ export const t = (k) => T[lang][k] ?? k;
 
 export const CSS = `
 :host,.p{color-scheme:dark}
-.p{box-sizing:border-box;width:100%;padding:18px 18px 16px;background:#151314;color:#f1ebe8;font:400 16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:none;-webkit-user-select:none;user-select:none}
+.p{box-sizing:border-box;width:100%;padding:18px 18px 16px;background:#000;color:#f1ebe8;font:400 16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:none;-webkit-user-select:none;user-select:none}
 .p *{box-sizing:border-box}
 .head{display:flex;align-items:center;gap:12px;min-height:44px}
 .head b{font-weight:600;font-size:17px;flex:1}
@@ -20,7 +21,7 @@ export const CSS = `
 .status strong{color:#f1ebe8;font-weight:500}
 .lab{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:14px;color:#aaa09c}
 .lab output{color:#f1ebe8;font-variant-numeric:tabular-nums;font-size:15px}
-.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#262122;border-radius:12px;padding:3px}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#1c1819;border-radius:12px;padding:3px}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;border-radius:9px;background:#4a3f40;transition:transform .32s cubic-bezier(.3,1.2,.4,1),background .3s}
 .seg button{position:relative;min-height:42px;border:0;background:none;color:#cfc6c2;font:inherit;font-size:15px;border-radius:9px;padding:0 4px;transition:color .25s}
 .seg button[aria-checked=true]{color:#fff;font-weight:600}
@@ -67,7 +68,7 @@ export function mount(root, { title, save, extra, onClose }) {
   const text = seg(t('text'), [['normal', t('normal')], ['soft', t('soft')], ['amber', t('amber')]], (v) => save({ text: v }));
   const out = h('output', { textContent: '0 %' });
   const red = h('input', { type: 'range', min: 0, max: 100, step: 1, className: 'red' }); red.setAttribute('aria-label', t('red'));
-  let raf = 0; red.oninput = () => { out.textContent = red.value + ' %'; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => save({ red: +red.value }, true)); };
+  let raf = 0; red.oninput = () => { out.textContent = red.value + ' %'; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { p.style.filter = redFilter(+red.value, true) || 'none'; save({ red: +red.value }, true); }); };
   red.onchange = () => save({ red: +red.value });
   const dim = h('input', { type: 'checkbox', className: 'sw' }); dim.setAttribute('role', 'switch'); dim.setAttribute('aria-label', t('dim')); dim.onchange = () => save({ dim: dim.checked });
   const pdf = h('input', { type: 'checkbox', className: 'sw' }); pdf.setAttribute('role', 'switch'); pdf.setAttribute('aria-label', t('pdf')); pdf.onchange = () => save({ pdf: pdf.checked });
@@ -80,11 +81,11 @@ export function mount(root, { title, save, extra, onClose }) {
     h('div', { className: 'lab' }, h('span', { textContent: t('text') })), text.el,
     h('div', { className: 'lab' }, h('span', { textContent: t('red') }), out), red,
     h('div', { className: 'row' }, h('span', {}, t('dim'), h('small', { textContent: t('dimSub') })), dim), more);
-  if (onClose) p.append(h('button', { type: 'button', textContent: t('close'), onclick: onClose, style: 'width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#262122;color:#f1ebe8;font:inherit;font-weight:600' }));
+  if (onClose) p.append(h('button', { type: 'button', textContent: t('close'), onclick: onClose, style: 'width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#1c1819;color:#f1ebe8;font:inherit;font-weight:600' }));
   addCss(root, CSS);
   root.append(p);
   return (settings, report) => {
-    s = settings; r = report;
+    s = settings; r = report; p.style.filter = redFilter(s.red, true) || 'none';
     main.checked = s.on; when.set(s.when); when.el.classList.toggle('dead', !s.on);
     if (document.activeElement !== red && root.activeElement !== red) red.value = s.red; out.textContent = red.value + ' %';
     text.set(s.text); dim.checked = s.dim; pdf.checked = s.pdf;

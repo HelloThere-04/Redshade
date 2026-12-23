@@ -8,7 +8,7 @@ export default async function ({ build, common, virtual, quiet, fixes, cfg, pkg,
   await build({ ...o, entryPoints: ['src/extension/popup.js'], outfile: out + '/popup.js', banner: {} });
   const guard = GUARD_CSS_TEXT('html:not([data-emb-js])');
   fs.writeFileSync(out + '/guard.css', guard); fs.writeFileSync(out + '/guard-system.css', `@media (prefers-color-scheme:dark){${guard}}`);
-  fs.writeFileSync(out + '/popup.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><style>html,body{margin:0;background:#151314;min-width:320px}</style></head><body><script src="popup.js"></script></body></html>');
+  fs.writeFileSync(out + '/popup.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><style>html,body{margin:0;background:#000;min-width:320px}</style></head><body><script src="popup.js"></script></body></html>');
   fs.writeFileSync(out + '/LICENSE-DarkReader.txt', NOTICE);
   const icons = {}; for (const s of [48, 96, 128, 256, 512]) { const f = `assets/icon-${s}.png`; if (fs.existsSync(f)) { fs.copyFileSync(f, `${out}/icons/icon-${s}.png`); icons[s] = `icons/icon-${s}.png`; } }
   const tool = {}; for (const s of [19, 38, 72]) if (fs.existsSync(`assets/tool-${s}.png`)) { fs.copyFileSync(`assets/tool-${s}.png`, `${out}/icons/tool-${s}.png`); tool[s] = `icons/tool-${s}.png`; }
