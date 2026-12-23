@@ -47,11 +47,15 @@ function ui() {
   if (!isTop || !document.body || document.querySelector('[data-emb-ui=panel]')) return;
   const host = document.createElement('div');
   host.setAttribute('data-emb-ui', 'panel');
-  const place = () => { host.style.cssText = `all:initial;position:fixed;display:block;z-index:2147483646;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;bottom:calc(env(safe-area-inset-bottom) + 14px);${lab.corner}:12px`; };
+  // The button sits on the left or right edge; lab.up is its height, 0 = bottom, 1 = top.
+  const place = () => {
+    const side = lab.corner === 'left' ? 'left' : 'right', up = Math.min(1, Math.max(0, +lab.up || 0)), low = 'env(safe-area-inset-bottom, 0px)';
+    host.style.cssText = `all:initial;position:fixed;display:block;z-index:2147483646;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;bottom:calc(${low} + 14px + ${up} * (100vh - 76px - ${low}));bottom:calc(${low} + 14px + ${up} * (100dvh - 76px - ${low}));${side}:calc(env(safe-area-inset-${side}, 0px) + 12px)`;
+  };
   place();
   const root = host.attachShadow({ mode: 'closed' });
-  addCss(root, `button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:var(--emb-ink,#f1ebe8);font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--emb-line,#3a3233);padding:0 8px;background:#000;box-shadow:0 2px 12px #000a;margin:0}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--emb-sun,#efe6e1) 50%,var(--emb-key,#f03a22) 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
-.box{position:absolute;bottom:54px;${lab.corner}:0;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));overflow:auto;border-radius:20px;border:1px solid var(--emb-line,#332c2d);box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
+  addCss(root, `button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:var(--emb-ink,#f1ebe8);font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--emb-line,#3a3233);padding:0 8px;background:#000;box-shadow:0 2px 12px #000a;margin:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--emb-sun,#efe6e1) 50%,var(--emb-key,#f03a22) 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
+.box{position:absolute;width:min(320px,calc(100vw - 24px));overflow:auto;border-radius:20px;border:1px solid var(--emb-line,#332c2d);box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
 .box.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 
 .lab2{padding:12px 0 4px;font-size:14px;color:#aaa09c}.lab2 label{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:#f1ebe8}
@@ -71,11 +75,39 @@ function ui() {
     try { await navigator.clipboard.writeText(txt); q('c').textContent = 'Copied'; } catch { prompt('Copy:', txt); }
     setTimeout(() => { q('c').textContent = 'Copy test report'; }, 1500);
   };
-  const toggle = (o = !box.classList.contains('open')) => { box.classList.toggle('open', o); if (o) refresh(); };
+  // Open where there is room: above or below the button, or beside it.
+  const arrange = () => {
+    const d = dot.getBoundingClientRect(), side = lab.corner === 'left' ? 'left' : 'right', above = d.top - 21, below = innerHeight - d.bottom - 21;
+    if (Math.max(above, below) < 560 && innerWidth >= 420) { box.style.cssText = `position:fixed;top:15px;bottom:15px;height:fit-content;margin:auto 0;max-height:calc(100% - 30px);${side}:${(side === 'left' ? d.right : innerWidth - d.left) + 8}px;transform-origin:${side}`; return; }
+    const up = above >= 560 || above >= below;
+    box.style.cssText = `${up ? 'bottom' : 'top'}:54px;${side}:0;max-height:${Math.max(above, below)}px;transform-origin:${up ? 'bottom' : 'top'} ${side}`;
+  };
+  addEventListener('resize', () => { if (box.classList.contains('open')) arrange(); });
+  const toggle = (o = !box.classList.contains('open')) => { if (o) arrange(); box.classList.toggle('open', o); if (o) refresh(); };
   root.append(box, dot);
   show = mount(box, { title: 'Dark & red (test)', save, extra: x });
   document.addEventListener('pointerdown', (e) => { if (!e.composedPath().includes(host)) toggle(false); }, true);
-  dot.onclick = () => { toggle(); if (!lab.known) { lab.known = true; dot.classList.add('known'); gm.setValue(LAB, JSON.stringify(lab)).catch(() => {}); } };
+  // Drag the button out of the way; it snaps to the nearer edge and stays there on every website.
+  let from = null, dragged = false;
+  dot.onpointerdown = (e) => { if (e.button) return; dragged = false; from = { x: e.clientX, y: e.clientY, r: dot.getBoundingClientRect() }; dot.setPointerCapture(e.pointerId); };
+  dot.onpointermove = (e) => {
+    if (!from) return;
+    const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    if (!dragged && Math.hypot(dx, dy) < 8) return;
+    if (!dragged) { dragged = true; toggle(false); }
+    host.style.transform = `translate(${Math.min(innerWidth - from.r.right, Math.max(-from.r.left, dx))}px,${Math.min(innerHeight - from.r.bottom, Math.max(-from.r.top, dy))}px)`;
+  };
+  dot.onpointerup = dot.onpointercancel = () => {
+    if (!from) return;
+    from = null; if (!dragged) return;
+    const a = dot.getBoundingClientRect();
+    lab.corner = a.left + a.width / 2 < innerWidth / 2 ? 'left' : 'right';
+    lab.up = Math.min(1, Math.max(0, (innerHeight - 14 - a.bottom) / Math.max(1, innerHeight - 76)));
+    place(); gm.setValue(LAB, JSON.stringify(lab)).catch(() => {});
+    const b = dot.getBoundingClientRect();
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) host.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  };
+  dot.onclick = () => { if (dragged) { dragged = false; return; } toggle(); if (!lab.known) { lab.known = true; dot.classList.add('known'); gm.setValue(LAB, JSON.stringify(lab)).catch(() => {}); } };
   onTop(host);
   new MutationObserver(() => { if (!host.isConnected) onTop(host); }).observe(document.documentElement, { childList: true });
   refresh();
