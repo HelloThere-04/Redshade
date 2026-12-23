@@ -1,7 +1,7 @@
 import { clean, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
 import { guard, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
 import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText } from './measure.js';
-import { setRed } from './red.js';
+import { setRed, keepRed } from './red.js';
 import { setImages, keepImages } from './images.js';
 
 const HINT = '__emb';
@@ -53,7 +53,7 @@ export function start(platform) {
   function extras() {
     if (!document.documentElement) return;
     const dark = !!st.engine || st.native;
-    if (top) setRed({ amount: st.settings.red, darkPage: dark, softText: dark && st.settings.text !== 'normal', method: platform.redMethod?.() || 'blend', strip: !!platform.strip?.(), pageColor: st.settings.red && platform.strip?.() ? pageColor() : [0, 0, 0] });
+    if (top) setRed({ amount: st.settings.red, darkPage: dark, softText: dark && st.settings.text !== 'normal', inverted: st.engine === 'filter', method: platform.redMethod?.() || 'css', strip: !!platform.strip?.(), pageColor: st.settings.red && platform.strip?.() ? pageColor() : [0, 0, 0] });
     if (!isPdf) setImages({ dim: st.settings.dim, logos: st.engine === 'dynamic', canvas: !!st.engine }, platform.loadImage);
     platform.onState?.(report());
     if (top) writeHint({ e: st.engine, n: st.native, w: wants(), tap: readHint().tap });
@@ -246,10 +246,13 @@ export function start(platform) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', domReady, { once: true }); else domReady();
   addEventListener('load', () => ready.then(() => { checkNative('load'); at(1200, () => checkQuality('after load')); }), { once: true });
 
+  // A site may replace the page's sheet list at any time.
+  setInterval(() => { if (!document.hidden) { filter.keep(); keepRed(); } }, 1500);
+
   // Sites with their own theme button, and single-page apps that swap everything.
   function watchTheme() {
     let timer = 0, url = location.href;
-    const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (location.href !== url) { st.spent = Math.min(st.spent, 200); st.solid = false; } checkNative('page changed'); if (location.href !== url) { url = location.href; checkQuality('new view'); } filter.keep(); keepImages(); guard.keep(); }, 350); };
+    const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (location.href !== url) { st.spent = Math.min(st.spent, 200); st.solid = false; } checkNative('page changed'); if (location.href !== url) { url = location.href; checkQuality('new view'); } filter.keep(); keepRed(); keepImages(); guard.keep(); }, 350); };
     const mo = new MutationObserver((ms) => {
       if (!ms.some((m) => !/^data-(darkreader|emb)/.test(m.attributeName))) return;
       const now = themeWords();

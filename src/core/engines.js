@@ -66,7 +66,7 @@ export const dynamic = {
 };
 
 /* ---------- 2. Fallback: invert the page, turn pictures back ---------- */
-const FLIP = 'invert(1) hue-rotate(180deg)';
+export const FLIP = 'invert(1) hue-rotate(180deg)', FLIP_SOFT = FLIP + ' brightness(.72)';
 const sheet = new Sheet('filter');
 const PICTURES = 'img,video,canvas,iframe,embed,object,svg image,[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]';
 export const FILTER_CSS = `@media screen{
@@ -75,13 +75,14 @@ html{${window.top === window ? 'background-color:#fff!important;min-height:100%;
 :is([style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]) :is(${PICTURES}){filter:none!important}
 :is(img,picture)[data-emb-logo]{filter:none!important}
 canvas[data-emb-canvas]{filter:none!important}
+:is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${FLIP}!important}
 :fullscreen,:fullscreen *{filter:none!important}
 [data-emb-ui]{filter:none!important}
 }`;
 export const filter = {
   name: 'filter',
   start({ text = 'normal' } = {}) {
-    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${FLIP} brightness(.72)!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
+    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${FLIP_SOFT}!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
   stop() { sheet.clear(); document.documentElement.removeAttribute('data-emb-filter'); },
   keep() { sheet.keep(); },
 };
