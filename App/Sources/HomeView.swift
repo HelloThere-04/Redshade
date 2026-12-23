@@ -77,6 +77,8 @@ struct HomeView: View {
             Step(n: 1, text: "Open Settings, Apps, Safari, Extensions.")
             Step(n: 2, text: "Tap this app and turn on Allow Extension.")
             Step(n: 3, text: "Set All Websites to Allow.")
+            Text("Is the switch greyed out? Screen Time or an app blocker is locking it. Pause that, turn the extension on, then switch it back on.")
+                .font(.subheadline).foregroundStyle(Theme.quiet)
             Text("iOS warns that the extension can read web pages. It has to, because it recolours them. Nothing it reads leaves your device.")
                 .font(.subheadline).foregroundStyle(Theme.quiet)
         }

@@ -9,6 +9,8 @@ Free. No account, no ads, no tracking, no locked features.
 - **Dark mode on every site.** Pages that are already dark are recognised and left alone. Each site can be set to Auto, On or Off.
 - **Two methods.** Dark Reader's engine recolours the page. If the result is unreadable, stays white or would freeze the page, a simpler method takes over by itself and is remembered for that site.
 - **Red from 0 to 100 %.** At 100 % green and blue are exactly 0, for text, pictures and videos.
+- **Softer text.** Soft grey or amber instead of near white, with large titles a step darker.
+- **Your choice wins.** If you switch a website to light with its own button, it stays light.
 - **Pictures stay as they are.** Dark logos are made visible. If you want, plain white images such as scans are dimmed.
 - **Dark first paint**, to avoid the white flash.
 

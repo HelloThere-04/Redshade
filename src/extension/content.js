@@ -21,6 +21,7 @@ whenRoot(() => {
       return new Response(Uint8Array.from(atob(img.data), (c) => c.charCodeAt(0)), { headers: { 'content-type': img.type } });
     },
     loadImage: async (url) => { const r = await ask({ type: 'emb:read', url, kind: 'image' }); return r && new Blob([Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))], { type: r.type }); },
+    setSite: (host, v) => patch({ sites: { [host]: v } }),
     remember: (host, e) => patch({ engines: { [host]: { e: e.e, t: today() } } }),
     onState: (r) => { if (!counted && r.engine && window.top === window) { counted = true; ask({ type: 'emb:darkened' })?.catch(() => {}); } },
   });

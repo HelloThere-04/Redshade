@@ -22,7 +22,7 @@ async function load() {
   return settings;
 }
 let show = null, core = null, timer = 0;
-const store = () => gm.setValue(KEY, JSON.stringify(settings));
+const store = () => gm.setValue(KEY, JSON.stringify(settings)).catch(() => {});
 function save(patch, live) {
   settings = clean(merge(settings, patch));
   core?.update(settings); refresh();
@@ -35,6 +35,7 @@ const boot = () => { core = start({
   getFix: async (url) => findFix(FIXES, url),
   fetch: async (url) => { const same = new URL(url, location.href).origin === location.origin; if (same) return fetch(url); return new Response(await request(url, 'blob').catch(() => request(url, 'text'))); },
   loadImage: async (url) => { try { const r = await request(url, 'blob'); return r instanceof Blob ? r : null; } catch { return null; } },
+  setSite: (host, v) => { settings = clean(merge(settings, { sites: { [host]: v } })); store(); },
   remember: (host, e) => { settings = clean(merge(settings, { engines: { [host]: e } })); store(); },
   onState: () => refresh(),
   redMethod: () => lab.method, strip: () => lab.strip,
@@ -48,13 +49,13 @@ function ui() {
   const place = () => { host.style.cssText = `all:initial;position:fixed;display:block;z-index:2147483646;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;bottom:calc(env(safe-area-inset-bottom) + 14px);${lab.corner}:12px`; };
   place();
   const root = host.attachShadow({ mode: 'closed' });
-  addCss(root, `button.dot{display:block;width:44px;height:44px;border-radius:50%;border:1px solid #fff3;padding:0;background:linear-gradient(135deg,#1b1718 50%,#c8402c 50%);box-shadow:0 2px 10px #0008;opacity:.72;margin:0}
+  addCss(root, `button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:#f1ebe8;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid #fff3;padding:0 8px;background:#1b1718;box-shadow:0 2px 12px #000a;margin:0}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#efe6e1 50%,#f03a22 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
 .box{position:absolute;bottom:54px;${lab.corner}:0;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 160px);overflow:auto;border-radius:20px;box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
 .box.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 .lab2{padding:12px 0 4px;font-size:14px;color:#aaa09c}.lab2 label{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:#f1ebe8}
 .lab2 select,.lab2 button{font:inherit;min-height:40px;border-radius:10px;border:0;background:#262122;color:#f1ebe8;padding:0 10px}.lab2 button{width:100%;margin-top:8px}`);
   const box = document.createElement('div'); box.className = 'box';
-  const dot = document.createElement('button'); dot.className = 'dot'; dot.setAttribute('aria-label', 'Dark and red mode');
+  const dot = document.createElement('button'); dot.className = 'dot'; const word = document.createElement('span'); word.textContent = 'Dark & red'; dot.append(word, document.createElement('i')); dot.classList.toggle('known', !!lab.known); dot.setAttribute('aria-label', 'Dark and red mode');
   const x = document.createElement('div'); x.className = 'lab2';
   x.innerHTML = `<div>Test options (not in the final app)</div>
 <label>Red method<select id=m><option value=blend>A: layers</option><option value=svg>B: filter</option></select></label>
@@ -73,7 +74,7 @@ function ui() {
   const toggle = (o = !box.classList.contains('open')) => { box.classList.toggle('open', o); if (o) refresh(); };
   root.append(box, dot);
   show = mount(box, { title: 'Dark & red (test)', save, extra: x, onClose: () => toggle(false) });
-  dot.onclick = () => toggle();
+  dot.onclick = () => { toggle(); if (!lab.known) { lab.known = true; dot.classList.add('known'); gm.setValue(LAB, JSON.stringify(lab)).catch(() => {}); } };
   document.documentElement.append(host);
   const up = () => { if (settings.red && lab.method === 'blend' && host.showPopover) { host.popover = 'manual'; try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch { /* gone */ } } };
   onRaise.add(up); if (settings.red) raiseAll();

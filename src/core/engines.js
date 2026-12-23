@@ -1,6 +1,6 @@
 import * as DR from 'darkreader';
 
-import { BG, FG, GUARD_CSS_TEXT } from './guard.js';
+import { BG, FG, TEXT, GUARD_CSS_TEXT } from './guard.js';
 export const GUARD_CSS = GUARD_CSS_TEXT('html');
 
 // Dark Reader hides its own sheets from the page. Keep the original accessor.
@@ -37,6 +37,13 @@ export class Sheet {
 
 export const guard = new Sheet('guard');
 
+const soft = new Sheet('soft');
+const TITLES = 'h1,h2,h3,[role=heading]';
+function softText(kind, titles) {
+  if (kind === 'normal') { soft.clear(); return; }
+  soft.set(`html{--emb-soft:.68}mark,mark *{background-color:#3a3416!important;color:${TEXT[kind].fg}!important}${titles ? `:is(${TITLES}),:is(${TITLES}) :not(img,video,svg,svg *,button,button *){color:${TEXT[kind].title}!important;-webkit-text-fill-color:currentcolor!important}` : ''}`);
+}
+
 /* ---------- 1. Dark Reader's dynamic engine ---------- */
 let fetcher = null;
 let open = 0, lastDone = 0;
@@ -46,11 +53,13 @@ export function setFetch(f) { fetcher = counted(f); DR.setFetchMethod(fetcher); 
 export const busy = () => open > 0 || (lastDone > 0 && performance.now() - lastDone < 1200);
 export const dynamic = {
   name: 'dynamic',
-  start(fix, { black = false } = {}) {
+  start(fix, { black = false, text = 'normal' } = {}) {
     if (!fetcher) DR.setFetchMethod((u) => fetch(u));
-    DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: black ? '#000000' : BG, darkSchemeTextColor: FG }, fix);
+    DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: black ? '#000000' : BG, darkSchemeTextColor: TEXT[text].fg }, fix);
+    softText(text, true);
   },
   stop() {
+    soft.clear();
     if (DR.isEnabled()) DR.disable();
     for (const a of ['data-darkreader-mode', 'data-darkreader-scheme', 'data-darkreader-proxy-injected']) document.documentElement.removeAttribute(a);
   },
@@ -71,7 +80,8 @@ canvas[data-emb-canvas]{filter:none!important}
 }`;
 export const filter = {
   name: 'filter',
-  start() { sheet.set(FILTER_CSS); document.documentElement.setAttribute('data-emb-filter', ''); },
+  start({ text = 'normal' } = {}) {
+    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${FLIP} brightness(.72)!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
   stop() { sheet.clear(); document.documentElement.removeAttribute('data-emb-filter'); },
   keep() { sheet.keep(); },
 };

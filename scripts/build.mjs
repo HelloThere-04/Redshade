@@ -5,7 +5,13 @@ const { fixes } = parseFixes();
 const POPULAR = /(^|[.*])(google|youtube|wikipedia|github|reddit|amazon|nytimes|bbc|cnn|theguardian|20min|blick|srf|nzz|tagesanzeiger|watson|digitec|galaxus|ricardo|zalando|ebay|aliexpress|ikea|microsoft|office|live|apple|x|twitter|facebook|instagram|linkedin|stackoverflow|stackexchange|notion|figma|trello|slack|discord|twitch|netflix|spotify|booking|airbnb|paypal|duckduckgo|bing|medium|substack|quora|pinterest|etsy|imdb|fandom|sbb|post|migros|coop|spiegel|zeit|heise|golem|w3schools|mozilla|openai|chatgpt|claude|cloudflare|netlify|whatsapp|telegram|tiktok|tutti|comparis|swisscom|ethz|epfl|archive|arxiv|steampowered|ycombinator|theverge|arstechnica|macrumors|9to5mac)\./;
 const subset = [fixes[0], ...fixes.slice(1).filter((f) => f.url.some((u) => POPULAR.test(u)))];
 const virtual = (data) => ({ name: 'fixes', setup(b) { b.onResolve({ filter: /^virtual:fixes$/ }, (a) => ({ path: a.path, namespace: 'v' })); b.onLoad({ filter: /.*/, namespace: 'v' }, () => ({ contents: JSON.stringify(data), loader: 'json' })); } });
-const quiet = { name: 'quiet', setup(b) { b.onLoad({ filter: /darkreader\.mjs$/ }, async (a) => ({ contents: fs.readFileSync(a.path, 'utf8'), loader: 'js' })); } };
+// Dark Reader's library replaces chrome.runtime.sendMessage. In an extension, and in the
+// Userscripts app, that breaks saving settings. Give the library an object of its own.
+const quiet = { name: 'quiet', setup(b) { b.onLoad({ filter: /darkreader\.mjs$/ }, async (a) => {
+  const src = fs.readFileSync(a.path, 'utf8').replace(/\r\n/g, '\n'), probe = 'if (!window.chrome) {\n    window.chrome = {};\n}\n';
+  if (src.split(probe).length !== 2 || /(window|globalThis|self)\.chrome\b/.test(src.replace(probe, '')) || /\bbrowser\.runtime/.test(src)) throw new Error('Dark Reader changed how it talks to the browser, check scripts/build.mjs');
+  return { contents: src.replace(probe, 'const chrome = {};\n'), loader: 'js' };
+}); } };
 const LICENSE = fs.readFileSync('vendor/darkreader/LICENSE', 'utf8').trim();
 const NOTICE = `Dark mode engine and site fixes: Dark Reader, https://github.com/darkreader/darkreader\n\n${LICENSE}`;
 const common = { bundle: true, format: 'iife', target: ['safari26'], legalComments: 'none', define: { __THUNDERBIRD__: 'false' }, logLevel: 'warning' };

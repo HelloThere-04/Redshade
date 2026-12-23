@@ -40,8 +40,8 @@ export function start(platform) {
     st.engine = name; st.why = why;
     const c0 = performance.now();
     // Remove our first paint sheet first, or the engine copies it into its theme.
-    if (name === 'dynamic') { if (document.head) guard.clear(); dynamic.start(fixArg(), { black: st.settings.red >= 60 }); guard.clear(); }
-    else { guard.clear(); if (name === 'filter') filter.start(); }
+    if (name === 'dynamic') { if (document.head) guard.clear(); dynamic.start(fixArg(), { black: st.settings.red >= 60, text: st.settings.text }); guard.clear(); }
+    else { guard.clear(); if (name === 'filter') filter.start({ text: st.settings.text }); }
     const c = performance.now() - c0; if (c > 40) note(`starting took ${Math.round(c)}ms`);
     extras();
   }
@@ -53,10 +53,10 @@ export function start(platform) {
   function extras() {
     if (!document.documentElement) return;
     const dark = !!st.engine || st.native;
-    if (top) setRed({ amount: st.settings.red, darkPage: dark, method: platform.redMethod?.() || 'blend', strip: !!platform.strip?.(), pageColor: st.settings.red && platform.strip?.() ? pageColor() : [0, 0, 0] });
+    if (top) setRed({ amount: st.settings.red, darkPage: dark, softText: dark && st.settings.text !== 'normal', method: platform.redMethod?.() || 'blend', strip: !!platform.strip?.(), pageColor: st.settings.red && platform.strip?.() ? pageColor() : [0, 0, 0] });
     if (!isPdf) setImages({ dim: st.settings.dim, logos: st.engine === 'dynamic', canvas: !!st.engine }, platform.loadImage);
     platform.onState?.(report());
-    if (top) writeHint({ e: st.engine, n: st.native, w: wants() });
+    if (top) writeHint({ e: st.engine, n: st.native, w: wants(), tap: readHint().tap });
   }
 
   function choose() {
@@ -71,7 +71,13 @@ export function start(platform) {
 
   function apply(reason) {
     if (!wants()) { st.native = false; run(null, reason === 'boot' ? 'off' : reason); return; }
-    if (siteMode(st.settings, host) === 'auto' && st.native) { run(null, 'site is already dark'); return; }
+    if (siteMode(st.settings, host) === 'auto' && st.native) {
+      // Dark sites stay as they are, unless softer text was asked for: then only the main
+      // engine may help, because inverting would turn them light.
+      if (st.settings.text !== 'normal' && !st.noSoft && !isPdf && !tooHeavy() && stylesAllowed()) run('dynamic', 'softer text');
+      else run(null, 'site is already dark');
+      return;
+    }
     if (!st.looked && !isPdf && !st.engine) { guard.set(GUARD_CSS); st.waiting = true; return; }
     const [e, why] = choose();
     run(e, why);
@@ -86,6 +92,7 @@ export function start(platform) {
       st.solid = !st.native && light;
       st.sig = signature(); note(`first look (${when}): already dark ${st.native}, ${Math.round(performance.now() - c0)}ms`);
     }
+    if (st.wasDark && !st.native && st.looked && Date.now() - (hint.tap || 0) < 10000 && keepLight()) return;
     apply('first look');
   }
 
@@ -109,10 +116,43 @@ export function start(platform) {
     const c0 = performance.now();
     const dark = st.engine || guard.active ? withoutTheme(looksDark) : looksDark();
     st.cost = performance.now() - c0; st.spent += st.cost; if (st.cost > 40) note(`dark check took ${Math.round(st.cost)}ms (${when})`);
+    if (st.native && !dark && justSwitched() && keepLight()) return;
     if (dark !== st.native) {
       note(`already dark: ${dark} (${when})`);
       st.native = dark; apply('site is already dark'); st.sig = signature();
     }
+  }
+
+  /* --- the person used the site's own light/dark switch: their choice wins --- */
+  const LIGHT = /(?<!high|spot|flash|back|de)light(?!box|house|weight|ning|er\b)|(^|\W)hell(\W|$)|(^|\W)clair(\W|$)|(^|\W)chiaro(\W|$)/i;
+  const THEME = new RegExp(LIGHT.source + '|theme|dark|dunkel|night|nacht|sombre|scuro|appearance|erscheinungsbild|colou?r-?(mode|scheme)', 'i');
+  let tap = { t: -1e9 };
+  function isThemeSwitch(e) {
+    for (const el of e.composedPath().slice(0, 7)) {
+      if (!(el instanceof Element) || el === document.body || el === document.documentElement) break;
+      const text = el.textContent?.trim() || '';
+      const words = [...el.attributes].filter((x) => /^(id|class|name|value|title|aria-|data-|for$)/.test(x.name) && !/darkreader|emb/.test(x.name)).map((x) => x.name + ' ' + x.value).join(' ') + ' ' + (text.length < 40 ? text : '');
+      if (THEME.test(words)) return true;
+      if (/^(BUTTON|A|LABEL|SELECT)$/.test(el.tagName) || el.hasAttribute('role')) break;
+    }
+    return false;
+  }
+  function onTap(e) {
+    if (!e.isTrusted || e.composedPath().some((x) => x instanceof Element && x.hasAttribute('data-emb-ui'))) return;
+    tap = { t: performance.now(), theme: isThemeSwitch(e), look: themeWords(), url: location.href };
+    if (tap.theme) writeHint({ ...readHint(), tap: Date.now() });     // some sites reload to switch
+  }
+  const themeWords = () => [document.documentElement, document.body].flatMap((e) => (e ? [...e.attributes] : [])).filter((x) => !/^data-(darkreader|emb)/.test(x.name)).flatMap((x) => x.value.split(/[\s;]+/).filter((w) => THEME.test(w) || THEME.test(x.name))).join(' ');
+  if (top) for (const n of ['click', 'change']) document.addEventListener(n, onTap, true);
+  const justSwitched = () => performance.now() - tap.t < 4000 && tap.url === location.href && (tap.theme || tap.look !== themeWords());
+  function keepLight() {
+    if (!top || siteMode(st.settings, host) !== 'auto') return false;
+    st.settings = clean({ ...st.settings, sites: { ...st.settings.sites, [host]: 'off' } });
+    st.native = false; tap = { t: -1e9 };
+    note('light mode chosen on the site itself');
+    platform.setSite?.(host, 'off');
+    run(null, 'you chose light');
+    return true;
   }
 
   /* --- did the engine do a good job? --- */
@@ -136,7 +176,9 @@ export function start(platform) {
     // A page in the middle of an animation can look broken for a moment: look twice.
     if (++strikes < 2) { setTimeout(() => checkQuality('second look'), 700); return; }
     {
-      strikes = 0; run('filter', why);
+      strikes = 0;
+      if (st.native) { st.noSoft = true; run(null, 'site is already dark'); return; }
+      run('filter', why);
       if (top) platform.remember?.(host, { e: 'filter', t: today() });
     }
   }
@@ -151,6 +193,7 @@ export function start(platform) {
     if (inline.size > 1e4) return;
     for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(COLOURED)) add(n); if (n.firstElementChild) n.querySelectorAll(COLOURED).forEach(add); }
     if (st.engine === 'dynamic' && !st.settings.pins[host] && tooHeavy()) {
+      if (st.native) { run(null, 'site is already dark'); return; }
       run('filter', 'page was too slow');
       if (top) platform.remember?.(host, { e: 'filter', t: today() });
     }
@@ -169,6 +212,7 @@ export function start(platform) {
 
   /* --- life cycle --- */
   const hint = readHint();
+  st.wasDark = !!hint.n;
   if (hint.w !== false) guard.set(GUARD_CSS);   // paint dark before anything else
   // The last page here was dark by itself: let go as soon as this one shows a dark background too.
   if (hint.n) (function peek() {
@@ -206,7 +250,12 @@ export function start(platform) {
   function watchTheme() {
     let timer = 0, url = location.href;
     const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (location.href !== url) { st.spent = Math.min(st.spent, 200); st.solid = false; } checkNative('page changed'); if (location.href !== url) { url = location.href; checkQuality('new view'); } filter.keep(); keepImages(); guard.keep(); }, 350); };
-    const mo = new MutationObserver((ms) => { if (ms.some((m) => !/^data-(darkreader|emb)/.test(m.attributeName))) later(); });
+    const mo = new MutationObserver((ms) => {
+      if (!ms.some((m) => !/^data-(darkreader|emb)/.test(m.attributeName))) return;
+      const now = themeWords();
+      if (!st.native && st.engine && tap.theme && justSwitched() && tap.look !== now && LIGHT.test(now) && !/dark/i.test(now) && keepLight()) return;
+      later();
+    });
     const o = { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-color-mode', 'data-bs-theme', 'theme', 'dark', 'data-mode', 'data-color-scheme'] };
     mo.observe(document.documentElement, o); if (document.body) mo.observe(document.body, o);
     new MutationObserver(() => { if (location.href !== url) later(); }).observe(document.body, { childList: true, subtree: true });
@@ -219,7 +268,7 @@ export function start(platform) {
     const before = st.settings;
     st.settings = clean(raw);
     const a = before, b = st.settings;
-    const same = a.on === b.on && a.when === b.when && a.pdf === b.pdf && a.sites[host] === b.sites[host] && a.pins[host] === b.pins[host] && (a.red >= 60) === (b.red >= 60);
+    const same = a.on === b.on && a.when === b.when && a.pdf === b.pdf && a.text === b.text && a.sites[host] === b.sites[host] && a.pins[host] === b.pins[host] && (a.red >= 60) === (b.red >= 60);
     if (same) { extras(); return; }
     if (a.sites[host] !== b.sites[host] || a.on !== b.on || a.when !== b.when) st.native = false;
     if (document.body) st.looked = true;

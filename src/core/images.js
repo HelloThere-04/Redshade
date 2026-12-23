@@ -6,7 +6,7 @@ import { Sheet } from './engines.js';
 import { parse, lightness } from './color.js';
 import { backdrop, canvasColor as pageColor } from './measure.js';
 const sheet = new Sheet('images');
-const CSS = 'img[data-emb-dim]{filter:brightness(.62)!important}img[data-emb-logo],svg[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg)!important}';
+const CSS = 'img[data-emb-dim]{filter:brightness(.62)!important}img[data-emb-logo],svg[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg) brightness(var(--emb-soft,1))!important}';
 const N = 32, seen = new WeakMap(), results = new Map();
 let io = null, mo = null, opts = { dim: false, logos: false, canvas: false }, load = null, canvasTimer = 0;
 

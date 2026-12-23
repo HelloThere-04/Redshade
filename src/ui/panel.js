@@ -1,10 +1,10 @@
 // The control panel. Used by the extension popup and by the test userscript.
 const T = {
-  en: { dark: 'Dark mode', always: 'Always', system: 'With iPhone', site: 'This site', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', dim: 'Dim white images', dimSub: 'Scans and diagrams, not photos', more: 'More', engine: 'Method here', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
-    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOff: 'Not changed', noPage: 'Open a website to change it', close: 'Close',
+  en: { dark: 'Dark mode', always: 'Always', system: 'Like system', site: 'This site', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim white images', dimSub: 'Scans and diagrams, not photos', more: 'More', engine: 'Method here', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
+    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it', close: 'Close',
     'worked better here before': 'inverting worked better here', 'site blocks normal styles': 'this site blocks normal styles', 'text was unreadable': 'text was unreadable', 'large parts stayed white': 'large parts stayed white', 'page was too slow': 'page was too slow', 'chosen by you': 'chosen by you', 'PDF': 'PDF' },
-  de: { dark: 'Dunkelmodus', always: 'Immer', system: 'Wie iPhone', site: 'Diese Seite', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', dim: 'Weisse Bilder dimmen', dimSub: 'Scans und Diagramme, keine Fotos', more: 'Mehr', engine: 'Methode hier', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
-    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOff: 'Nicht verändert', noPage: 'Öffne eine Website, um sie anzupassen', close: 'Schliessen',
+  de: { dark: 'Dunkelmodus', always: 'Immer', system: 'Wie System', site: 'Diese Seite', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Weisse Bilder dimmen', dimSub: 'Scans und Diagramme, keine Fotos', more: 'Mehr', engine: 'Methode hier', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
+    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen', close: 'Schliessen',
     'worked better here before': 'Umkehren klappte hier besser', 'site blocks normal styles': 'Seite blockiert normale Stile', 'text was unreadable': 'Text war unlesbar', 'large parts stayed white': 'grosse Teile blieben weiss', 'page was too slow': 'Seite war zu langsam', 'chosen by you': 'von dir gewählt', 'PDF': 'PDF' },
 };
 const lang = /^de/i.test(navigator.language) ? 'de' : 'en';
@@ -64,6 +64,7 @@ export function mount(root, { title, save, extra, onClose }) {
   const when = seg(t('dark'), [['always', t('always')], ['system', t('system')]], (v) => save({ when: v }));
   const siteLabel = h('span', { textContent: t('site') });
   const site = seg(t('site'), [['auto', t('auto')], ['on', t('on')], ['off', t('off')]], (v) => save({ sites: { [r.host]: v === 'auto' ? null : v } }));
+  const text = seg(t('text'), [['normal', t('normal')], ['soft', t('soft')], ['amber', t('amber')]], (v) => save({ text: v }));
   const out = h('output', { textContent: '0 %' });
   const red = h('input', { type: 'range', min: 0, max: 100, step: 1, className: 'red' }); red.setAttribute('aria-label', t('red'));
   let raf = 0; red.oninput = () => { out.textContent = red.value + ' %'; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => save({ red: +red.value }, true)); };
@@ -76,6 +77,7 @@ export function mount(root, { title, save, extra, onClose }) {
   if (extra) more.append(extra);
   const head = h('div', { className: 'head' }, h('b', { textContent: title }), main);
   const p = h('div', { className: 'p' }, head, status, when.el, siteBox,
+    h('div', { className: 'lab' }, h('span', { textContent: t('text') })), text.el,
     h('div', { className: 'lab' }, h('span', { textContent: t('red') }), out), red,
     h('div', { className: 'row' }, h('span', {}, t('dim'), h('small', { textContent: t('dimSub') })), dim), more);
   if (onClose) p.append(h('button', { type: 'button', textContent: t('close'), onclick: onClose, style: 'width:100%;min-height:48px;margin-top:8px;border:0;border-radius:12px;background:#262122;color:#f1ebe8;font:inherit;font-weight:600' }));
@@ -85,12 +87,12 @@ export function mount(root, { title, save, extra, onClose }) {
     s = settings; r = report;
     main.checked = s.on; when.set(s.when); when.el.classList.toggle('dead', !s.on);
     if (document.activeElement !== red && root.activeElement !== red) red.value = s.red; out.textContent = red.value + ' %';
-    dim.checked = s.dim; pdf.checked = s.pdf;
+    text.set(s.text); dim.checked = s.dim; pdf.checked = s.pdf;
     siteBox.classList.toggle('dead', !r); engBox.classList.toggle('dead', !r);
     status.replaceChildren();
     if (!r) { status.textContent = t('noPage'); return; }
     siteLabel.textContent = r.host || t('site'); site.set(s.sites[r.host] || 'auto'); eng.set(s.pins[r.host] || 'auto');
-    const what = r.engine === 'filter' ? t('stFilter') : r.engine ? t('stDark') : r.native ? t('stNative') : t('stOff');
+    const what = r.engine && r.native ? t('stSoft') : r.engine === 'filter' ? t('stFilter') : r.engine ? t('stDark') : r.native ? t('stNative') : r.why === 'you chose light' ? t('stChosen') : t('stOff');
     status.append(what); if (r.engine === 'filter' && T[lang][r.why]) status.append(': ' + t(r.why));
   };
 }

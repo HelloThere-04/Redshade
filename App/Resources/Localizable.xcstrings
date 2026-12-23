@@ -162,6 +162,16 @@
         }
       }
     },
+    "Is the switch greyed out? Screen Time or an app blocker is locking it. Pause that, turn the extension on, then switch it back on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist der Schalter grau? Bildschirmzeit oder ein App-Blocker sperrt ihn. Pausiere das, schalte die Erweiterung ein und aktiviere es danach wieder."
+          }
+        }
+      }
+    },
     "Change it while you browse": {
       "localizations": {
         "de": {

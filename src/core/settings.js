@@ -3,6 +3,7 @@ export const DEFAULTS = Object.freeze({
   on: true,            // master switch for dark mode
   when: 'always',      // 'always' | 'system' (follow iOS/macOS appearance)
   red: 0,              // 0..100
+  text: 'normal',      // 'normal' | 'soft' | 'amber'  (less glaring text)
   dim: false,          // dim bright, mostly white images
   pdf: true,           // darken PDFs
   sites: {},           // host -> 'on' | 'off'   (missing = auto)
@@ -22,6 +23,7 @@ export function clean(raw) {
     on: typeof r.on === 'boolean' ? r.on : DEFAULTS.on,
     when: r.when === 'system' ? 'system' : 'always',
     red: Number.isFinite(red) ? Math.min(100, Math.max(0, Math.round(red))) : 0,
+    text: r.text === 'soft' || r.text === 'amber' ? r.text : 'normal',
     dim: r.dim === true,
     pdf: r.pdf !== false,
     sites: {}, engines: {}, pins: {},

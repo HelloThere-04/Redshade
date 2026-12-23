@@ -31,7 +31,7 @@ export function raiseAll() { onRaise.forEach((f) => f()); if (layers) raise([...
 export const onRaise = new Set();
 
 const grey = (v) => `rgb(${v},${v},${v})`;
-function paint({ amount, darkPage, method, strip, pageColor }) {
+function paint({ amount, darkPage, softText, method, strip, pageColor }) {
   const r = amount / 100, rest = Math.round(255 * (1 - r));
   if (method === 'svg') { paintSvg(r, darkPage); return; }
   dropSvg();
@@ -40,7 +40,7 @@ function paint({ amount, darkPage, method, strip, pageColor }) {
   a.style.cssText = `${BASE}background:#808080;mix-blend-mode:color;opacity:${r}`;
   // dark page: brighten text (v / (1-k)); light page: darken text (1 - (1-v)/k)
   b.style.cssText = darkPage
-    ? `${BASE}background:${grey(Math.round(85 * r))};mix-blend-mode:color-dodge`
+    ? `${BASE}background:${grey(Math.round((softText ? 30 : 85) * r))};mix-blend-mode:color-dodge`
     : `${BASE}background:${grey(Math.round(255 - 52 * r))};mix-blend-mode:color-burn`;
   c.style.cssText = `${BASE}background:rgb(255,${rest},${rest});mix-blend-mode:multiply`;
   if (strip) {

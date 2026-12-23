@@ -11,7 +11,11 @@ export async function open() {
     const store = { settings: raw ?? JSON.stringify(settings).replaceAll('@HOST', new URL(srv.a).host), lab: lab && JSON.stringify(lab) };
     if (inject) {
       await c.exposeFunction('__xhr', async (u) => { const r = await fetch(u.replace('https://cdn.example', srv.b)); return { status: r.status, type: r.headers.get('content-type'), b64: Buffer.from(await r.arrayBuffer()).toString('base64') }; });
-      await c.addInitScript({ content: `(()=>{const S=${JSON.stringify(store)};const w=v=>new Promise(r=>setTimeout(r,${delay},v));window.GM={getValue:(k,d)=>w(S[k]??d),setValue:async(k,v)=>{S[k]=v;window.__saved=S},xmlHttpRequest:o=>{window.__xhr(o.url).then(r=>{const by=Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0));o.onload({status:r.status,response:o.responseType==='blob'?new Blob([by],{type:r.type}):new TextDecoder().decode(by)})},o.onerror)}};})();
+      await c.addInitScript({ content: `(()=>{const S=${JSON.stringify(store)};const w=v=>new Promise(r=>setTimeout(r,${delay},v));const bg=async m=>{if(m.name==='get')return w(S[m.k]??null);if(m.name==='set'){S[m.k]=m.v;window.__saved=S;return true}if(m.name==='xhr')return window.__xhr(m.url)};
+// Like the Userscripts app: its GM functions share the browser's message channel with the script.
+window.browser=window.chrome={runtime:{sendMessage:bg,onMessage:{addListener(){}}}};
+const send=async m=>{const r=await browser.runtime.sendMessage(m);if(r===undefined)throw new Error('no answer');return r};
+window.GM={getValue:async(k,d)=>(await send({name:'get',k}))??d,setValue:(k,v)=>send({name:'set',k,v}),xmlHttpRequest:o=>{send({name:'xhr',url:o.url}).then(r=>{const by=Uint8Array.from(atob(r.b64),c=>c.charCodeAt(0));o.onload({status:r.status,response:o.responseType==='blob'?new Blob([by],{type:r.type}):new TextDecoder().decode(by)})}).catch(e=>o.onerror&&o.onerror(e))}};})();
 ${code}` });
     }
     const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 200)));
