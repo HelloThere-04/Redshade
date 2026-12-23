@@ -1,5 +1,6 @@
 import * as DR from 'darkreader';
 
+import { parse, lightness } from './color.js';
 import { BG, FG, TEXT, GUARD_CSS_TEXT } from './guard.js';
 export const GUARD_CSS = GUARD_CSS_TEXT('html');
 
@@ -81,12 +82,21 @@ canvas[data-emb-canvas]{filter:none!important}
 :fullscreen,:fullscreen *{filter:none!important}
 [data-emb-ui]{filter:none!important}
 }`;
+// Some sites put a picture on a layer behind the page. Once the root has a colour of its own,
+// the body's colour would cover that picture, so a light body colour is taken away.
+const flat = new Sheet('flat'); let covered = null;
+function uncover() {
+  if (window.top !== window || !document.body || document.readyState === 'loading') return;
+  const c = parse(getComputedStyle(document.body).backgroundColor);
+  covered = c[3] > 0.9 && lightness(c) > 0.7;
+  if (covered) flat.set('body{background-color:transparent!important}');
+}
 export const filter = {
   name: 'filter',
   start({ text = 'normal' } = {}) {
-    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${flipFor(text)}!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
-  stop() { sheet.clear(); document.documentElement.removeAttribute('data-emb-filter'); },
-  keep() { sheet.keep(); },
+    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${flipFor(text)}!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); uncover(); },
+  stop() { sheet.clear(); flat.clear(); covered = null; document.documentElement.removeAttribute('data-emb-filter'); },
+  keep() { sheet.keep(); if (covered) flat.keep(); else if (covered === null && document.documentElement.hasAttribute('data-emb-filter')) uncover(); },
 };
 
 // Strict sites (Content-Security-Policy) only accept style elements that carry the

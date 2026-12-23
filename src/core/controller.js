@@ -29,7 +29,7 @@ export function start(platform) {
   if (platform.fetch) setFetch(platform.fetch);
 
   const OURS = '[data-emb-ui]';
-  const fixArg = () => { const f = st.fix || {}; return { invert: [], ignoreImageAnalysis: [], ignoreCSSUrl: [], disableStyleSheetsProxy: false, disableCustomElementRegistryProxy: false, ...f, css: (f.css || '') + (top ? ' html,body{background-color:#000!important}' : ''), ignoreInlineStyle: [...(f.ignoreInlineStyle || []), OURS] }; };
+  const fixArg = () => { const f = st.fix || {}; return { invert: [], ignoreImageAnalysis: [], ignoreCSSUrl: [], disableStyleSheetsProxy: false, disableCustomElementRegistryProxy: false, ...f, css: (f.css || '') + (top ? ' html{background-color:#000!important}body{background-color:transparent!important}' : ''), ignoreInlineStyle: [...(f.ignoreInlineStyle || []), OURS] }; };
   const own = ownTheme(host);
   const wants = () => wantsDark(st.settings, host, sys.matches) && !(isPdf && !st.settings.pdf);
 
@@ -74,7 +74,7 @@ export function start(platform) {
   function apply(reason) {
     if (!wants()) { own.off(); st.native = false; run(null, reason === 'boot' ? 'off' : reason); return; }
     if (st.settings.pins[host] || st.noOwn) own.off(); else if (own.on()) st.native = true;
-    if ((siteMode(st.settings, host) === 'auto' || own.active()) && st.native) {
+    if ((siteMode(st.settings, host) === 'auto' || own.active()) && st.native && !st.settings.pins[host]) {
       // Dark sites stay as they are, unless softer text was asked for: then only the main
       // engine may help, because inverting would turn them light.
       if (st.settings.text !== 'normal' && !st.noSoft && !isPdf && !tooHeavy() && stylesAllowed()) run('dynamic', 'softer text');

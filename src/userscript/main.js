@@ -51,7 +51,7 @@ function ui() {
   place();
   const root = host.attachShadow({ mode: 'closed' });
   addCss(root, `button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:var(--emb-ink,#f1ebe8);font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--emb-line,#3a3233);padding:0 8px;background:#000;box-shadow:0 2px 12px #000a;margin:0}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--emb-sun,#efe6e1) 50%,var(--emb-key,#f03a22) 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
-.box{position:absolute;bottom:54px;${lab.corner}:0;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 160px);overflow:auto;border-radius:20px;border:1px solid var(--emb-line,#332c2d);box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
+.box{position:absolute;bottom:54px;${lab.corner}:0;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 90px - env(safe-area-inset-bottom));overflow:auto;border-radius:20px;border:1px solid var(--emb-line,#332c2d);box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
 .box.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 
 .lab2{padding:12px 0 4px;font-size:14px;color:#aaa09c}.lab2 label{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:#f1ebe8}

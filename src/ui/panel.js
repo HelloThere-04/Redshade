@@ -1,12 +1,11 @@
 import { redFilter } from '../core/redfilter.js';
+import { wantsDark } from '../core/settings.js';
 // The control panel. Used by the extension popup and by the test userscript.
 const T = {
-  en: { dark: 'Dark mode', always: 'Always', system: 'Like system', site: 'This site', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim bright pictures', dimSub: 'The brighter, the more', more: 'More', engine: 'Method here', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
-    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOwn: 'Dark theme of the website', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it',
-    'worked better here before': 'inverting worked better here', 'site blocks normal styles': 'this site blocks normal styles', 'text was unreadable': 'text was unreadable', 'large parts stayed white': 'large parts stayed white', 'page was too slow': 'page was too slow', 'chosen by you': 'chosen by you', 'PDF': 'PDF' },
-  de: { dark: 'Dunkelmodus', always: 'Immer', system: 'Wie System', site: 'Diese Seite', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Helle Bilder dimmen', dimSub: 'Je heller, desto stärker', more: 'Mehr', engine: 'Methode hier', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
-    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOwn: 'Dunkles Design der Website', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen',
-    'worked better here before': 'Umkehren klappte hier besser', 'site blocks normal styles': 'Seite blockiert normale Stile', 'text was unreadable': 'Text war unlesbar', 'large parts stayed white': 'grosse Teile blieben weiss', 'page was too slow': 'Seite war zu langsam', 'chosen by you': 'von dir gewählt', 'PDF': 'PDF' },
+  en: { dark: 'Dark mode', system: 'System', site: 'This website', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim bright pictures', dimSub: 'The brighter, the more', more: 'More', engine: 'Method on this website', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
+    stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOwn: 'Dark theme of the website', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it', },
+  de: { dark: 'Dunkelmodus', system: 'System', site: 'Diese Website', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Helle Bilder dimmen', dimSub: 'Je heller, desto stärker', more: 'Mehr', engine: 'Methode auf dieser Website', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
+    stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOwn: 'Dunkles Design der Website', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen', },
 };
 const lang = /^de/i.test(navigator.language) ? 'de' : 'en';
 export const t = (k) => T[lang][k] ?? k;
@@ -15,13 +14,10 @@ export const CSS = `
 :host,.p{color-scheme:dark}
 .p{box-sizing:border-box;width:100%;padding:8px 16px 4px;background:#000;color:#f1ebe8;font:400 16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:none;-webkit-user-select:none;user-select:none}
 .p *{box-sizing:border-box}
-.head{display:flex;align-items:center;gap:12px;min-height:44px}
-.head b{font-weight:600;font-size:17px;flex:1}
-.status{color:#aaa09c;font-size:14px;margin:0 0 4px;overflow-wrap:anywhere}
-.status strong{color:#f1ebe8;font-weight:500}
+.line b{font-weight:600;font-size:17px}
 .lab{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:14px;color:#aaa09c}
 .lab output{color:#f1ebe8;font-variant-numeric:tabular-nums;font-size:15px}
-.line{display:flex;align-items:center;gap:12px;min-height:50px}.line .n{flex:none;min-width:38px}.line .seg{flex:1;max-width:172px;margin-left:auto}.line output{flex:none;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}.line .red{flex:1;min-width:0}
+.line{display:flex;align-items:center;gap:12px;min-height:50px}.line .n,.line b{flex:none;min-width:38px}.line .seg{flex:1;max-width:176px;margin-left:auto}.line .seg button{font-size:14px;padding:0}.line output{flex:none;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}.line .red{flex:1;min-width:0}
 .seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#1c1819;border-radius:12px;padding:3px}
 .seg i{position:absolute;top:3px;bottom:3px;left:3px;border-radius:9px;background:#4a3f40;transition:transform .32s cubic-bezier(.3,1.2,.4,1),background .3s}
 .seg button{position:relative;min-height:38px;border:0;background:none;color:#cfc6c2;font:inherit;font-size:15px;border-radius:9px;padding:0 4px;transition:color .25s}
@@ -60,11 +56,13 @@ function seg(label, options, onPick) {
 // save(patch) stores a change; patch values may be functions of the current settings.
 export function mount(root, { title, save, extra }) {
   let s = null, r = null;
-  const status = h('p', { className: 'status' }); status.setAttribute('aria-live', 'polite');
-  const main = h('input', { type: 'checkbox', className: 'sw' }); main.setAttribute('aria-label', t('dark')); main.setAttribute('role', 'switch');
-  main.onchange = () => save({ on: main.checked });
-  const when = seg(t('dark'), [['always', t('always')], ['system', t('system')]], (v) => save({ when: v }));
-  const site = seg(t('site'), [['auto', t('auto')], ['on', t('on')], ['off', t('off')]], (v) => save({ sites: { [r.host]: v === 'auto' ? null : v } }));
+  const status = h('small', { className: 'status' }); status.setAttribute('aria-live', 'polite');
+  // One switch for all websites, one for this website.
+  const main = seg(t('dark'), [['off', t('off')], ['on', t('on')], ['system', t('system')]], (v) => save(v === 'off' ? { on: false } : { on: true, when: v === 'system' ? 'system' : 'always' }));
+  const systemDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+  const site = h('input', { type: 'checkbox', className: 'sw' }); site.setAttribute('role', 'switch'); site.setAttribute('aria-label', t('site'));
+  // Only store an exception when it differs from the general setting.
+  site.onchange = () => { const usual = wantsDark({ ...s, sites: {} }, r.host, systemDark()); save({ sites: { [r.host]: site.checked === usual ? null : site.checked ? 'on' : 'off' } }); };
   const text = seg(t('text'), [['normal', t('normal')], ['soft', t('soft')], ['amber', t('amber')]], (v) => save({ text: v }));
   const out = h('output', { textContent: '0 %' });
   const red = h('input', { type: 'range', min: 0, max: 100, step: 1, className: 'red' }); red.setAttribute('aria-label', t('red'));
@@ -73,30 +71,27 @@ export function mount(root, { title, save, extra }) {
   const dim = h('input', { type: 'checkbox', className: 'sw' }); dim.setAttribute('role', 'switch'); dim.setAttribute('aria-label', t('dim')); dim.onchange = () => save({ dim: dim.checked });
   const pdf = h('input', { type: 'checkbox', className: 'sw' }); pdf.setAttribute('role', 'switch'); pdf.setAttribute('aria-label', t('pdf')); pdf.onchange = () => save({ pdf: pdf.checked });
   const eng = seg(t('engine'), [['auto', t('auto')], ['dynamic', t('dynamic')], ['filter', t('filter')]], (v) => save({ pins: { [r.host]: v === 'auto' ? null : v }, engines: { [r.host]: null } }));
-  const siteBox = h('div', { className: 'line' }, h('span', { className: 'n', textContent: t('site') }), site.el), engBox = h('div', {}, h('div', { className: 'lab' }, h('span', { textContent: t('engine') })), eng.el);
-  // Small by default: dark mode, this site and red. Everything else is one tap away.
-  const more = h('details', {}, h('summary', { textContent: t('more') }), status,
+  const siteBox = h('div', { className: 'row' }, h('span', {}, t('site'), status), site), engBox = h('div', {}, h('div', { className: 'lab' }, h('span', { textContent: t('engine') })), eng.el);
+  // Small by default: dark mode, this website and red. Everything else is one tap away.
+  const more = h('details', {}, h('summary', { textContent: t('more') }),
     h('div', { className: 'lab' }, h('span', { textContent: t('text') })), text.el,
     h('div', { className: 'row' }, h('span', {}, t('dim'), h('small', { textContent: t('dimSub') })), dim),
-    h('div', { className: 'lab' }, h('span', { textContent: t('dark') })), when.el,
     h('div', { className: 'row' }, h('span', { textContent: t('pdf') }), pdf), engBox);
   if (extra) more.append(extra);
-  const p = h('div', { className: 'p' }, h('div', { className: 'head' }, h('b', { textContent: t('dark') }), main), siteBox,
+  const p = h('div', { className: 'p' }, h('div', { className: 'line' }, h('b', { textContent: t('dark') }), main.el), siteBox,
     h('div', { className: 'line' }, h('span', { className: 'n', textContent: t('red') }), red, out), more);
   p.setAttribute('role', 'group'); p.setAttribute('aria-label', title);
   addCss(root, CSS);
   root.append(p);
   return (settings, report) => {
     s = settings; r = report; p.style.filter = redFilter(s.red, true) || 'none';
-    main.checked = s.on; when.set(s.when); when.el.classList.toggle('dead', !s.on);
+    main.set(!s.on ? 'off' : s.when === 'system' ? 'system' : 'on');
     if (document.activeElement !== red && root.activeElement !== red) red.value = s.red; out.textContent = red.value + ' %';
     text.set(s.text); dim.checked = s.dim; pdf.checked = s.pdf;
     siteBox.classList.toggle('dead', !r); engBox.classList.toggle('dead', !r);
-    status.replaceChildren();
-    if (!r) { status.textContent = t('noPage'); return; }
-    site.set(s.sites[r.host] || 'auto'); eng.set(s.pins[r.host] || 'auto');
-    const what = r.engine && r.native ? t('stSoft') : r.engine === 'filter' ? t('stFilter') : r.engine ? t('stDark') : r.native ? t(r.why === 'own theme' ? 'stOwn' : 'stNative') : r.why === 'you chose light' ? t('stChosen') : t('stOff');
-    status.append(r.host ? r.host + ': ' : '', what); if (r.engine === 'filter' && T[lang][r.why]) status.append(': ' + t(r.why));
+    if (!r) { site.checked = false; status.textContent = t('noPage'); return; }
+    site.checked = wantsDark(s, r.host, systemDark()); eng.set(s.pins[r.host] || 'auto');
+    status.textContent = r.engine === 'filter' ? t('stFilter') : r.engine && r.native && !s.pins[r.host] ? t('stSoft') : r.engine ? t('stDark') : r.native ? t(r.why === 'own theme' ? 'stOwn' : 'stNative') : r.why === 'you chose light' ? t('stChosen') : t('stOff');
   };
 }
 
