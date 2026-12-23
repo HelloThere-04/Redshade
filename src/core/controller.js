@@ -53,8 +53,8 @@ export function start(platform) {
   function extras() {
     if (!document.documentElement) return;
     const dark = !!st.engine || st.native, inverted = st.engine === 'filter', strip = inverted || st.settings.red > 0;
-    if (top) setRed({ amount: st.settings.red, darkPage: dark, softText: dark && st.settings.text !== 'normal', inverted, method: platform.redMethod?.() || 'css', strip, pageColor: strip ? pageColor() : [0, 0, 0] });
-    if (!isPdf) setImages({ dim: st.settings.dim, logos: st.engine === 'dynamic', canvas: !!st.engine }, platform.loadImage);
+    if (top) setRed({ amount: st.settings.red, darkPage: dark, softText: dark && st.settings.text !== 'normal' && st.settings.text, inverted, method: platform.redMethod?.() || 'css', strip, pageColor: strip ? pageColor() : [0, 0, 0] });
+    if (!isPdf) setImages({ dim: st.settings.dim, logos: !!st.engine, canvas: !!st.engine }, platform.loadImage);
     platform.onState?.(report());
     if (top) writeHint({ e: st.engine, n: st.native, w: wants(), tap: readHint().tap });
   }

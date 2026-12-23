@@ -67,12 +67,14 @@ export const dynamic = {
 
 /* ---------- 2. Fallback: invert the page, turn pictures back ---------- */
 export const FLIP = 'invert(1) hue-rotate(180deg)', FLIP_SOFT = FLIP + ' brightness(.72)';
+// The whole page gets the tone here, because single text colours can not be told apart.
+export const flipFor = (text) => (!text || text === 'normal' ? FLIP : text === 'amber' ? FLIP + ' brightness(.55) sepia(.8) hue-rotate(-8deg) saturate(2)' : FLIP_SOFT);
 const sheet = new Sheet('filter');
-const PICTURES = 'img,video,canvas,iframe,embed,object,svg image,[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]';
+const PICTURES = 'img,video,canvas,iframe,embed,object,svg image,[data-emb-bg],[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]';
 export const FILTER_CSS = `@media screen{
 html{${window.top === window ? 'background-color:#fff!important;min-height:100%;' : ''}color-scheme:light!important;filter:${FLIP}!important}
 :is(${PICTURES}){filter:${FLIP}!important}
-:is([style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]) :is(${PICTURES}){filter:none!important}
+:is([data-emb-bg],[style*="background-image: url"],[style*="background:url"],[style*="background: url"],[style*="background-image:url"]) :is(${PICTURES}){filter:none!important}
 :is(img,picture)[data-emb-logo]{filter:none!important}
 canvas[data-emb-canvas]{filter:none!important}
 :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${FLIP}!important}
@@ -82,7 +84,7 @@ canvas[data-emb-canvas]{filter:none!important}
 export const filter = {
   name: 'filter',
   start({ text = 'normal' } = {}) {
-    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${FLIP_SOFT}!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
+    sheet.set(text === 'normal' ? FILTER_CSS : FILTER_CSS.replace(`filter:${FLIP}!important}`, `filter:${flipFor(text)}!important}`)); document.documentElement.setAttribute('data-emb-filter', ''); },
   stop() { sheet.clear(); document.documentElement.removeAttribute('data-emb-filter'); },
   keep() { sheet.keep(); },
 };

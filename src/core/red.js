@@ -2,7 +2,7 @@
 // The page itself gets a chain of CSS filters that turns grey into red. At 100 % the
 // green and blue parts come out below zero, so they are cut off to exactly 0.
 // (Blend layers over the page looked right in tests, but iPadOS paints them solid.)
-import { Sheet, FLIP, FLIP_SOFT } from './engines.js';
+import { Sheet, flipFor } from './engines.js';
 import { redFilter, tone } from './redfilter.js';
 
 const sheet = new Sheet('red'), marks = new Sheet('marks');
@@ -55,8 +55,8 @@ export function setRed(o) {
   if (!o.amount) { sheet.clear(); svg?.remove(); return; }
   const f = o.method === 'svg' ? matrix(r, o.darkPage, o.softText) : redFilter(o.amount, o.darkPage, o.softText);
   if (o.method !== 'svg') svg?.remove();
-  const base = o.inverted ? (o.softText ? FLIP_SOFT : FLIP) + ' ' : '';
+  const base = o.inverted ? flipFor(o.softText) + ' ' : '';
   // Dialogs, menus and full-screen elements are drawn outside the page's own filter.
-  sheet.set(`@media screen{html:root{filter:${base}${f}!important}html:root :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${base}${f}!important}html:root :fullscreen{filter:${f}!important}html:root [data-emb-ui=panel]{--ink:${tone([241, 235, 232], o.amount)};--line:${tone([58, 50, 51], o.amount)};--key:${tone([200, 64, 44], o.amount)};--on:${o.amount > 60 ? '#000' : '#fff'};--sun:${tone([239, 230, 225], o.amount)}}}`);
+  sheet.set(`@media screen{html:root{filter:${base}${f}!important}html:root :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${base}${f}!important}html:root :fullscreen{filter:${f}!important}html:root [data-emb-ui=panel]{--emb-ink:${tone([241, 235, 232], o.amount)};--emb-line:${tone([58, 50, 51], o.amount)};--emb-key:${tone([200, 64, 44], o.amount)};--emb-on:${o.amount > 60 ? '#000' : '#fff'};--emb-sun:${tone([239, 230, 225], o.amount)}}}`);
 }
 export const keepRed = () => sheet.keep();

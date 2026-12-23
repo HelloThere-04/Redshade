@@ -11,7 +11,7 @@ Free. No account, no ads, no tracking, no locked features.
 - **Red from 0 to 100 %.** At 100 % green and blue are exactly 0, for text, pictures and videos.
 - **Softer text.** Soft grey or amber instead of near white, with large titles a step darker.
 - **Your choice wins.** If you switch a website to light with its own button, it stays light.
-- **Pictures stay as they are.** Dark logos are made visible. If you want, plain white images such as scans are dimmed.
+- **Pictures stay as they are.** Dark logos are made visible. If you want, bright pictures are dimmed, each only as much as it needs.
 - **Dark first paint**, to avoid the white flash.
 
 ## What it cannot do
