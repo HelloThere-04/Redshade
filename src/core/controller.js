@@ -1,4 +1,4 @@
-import { clean, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
+import { clean, effective, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
 import { guard, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
 import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText, lightArea } from './measure.js';
 import { setRed, keepRed } from './red.js';
@@ -151,7 +151,7 @@ export function start(platform) {
   if (top) for (const n of ['click', 'change']) document.addEventListener(n, onTap, true);
   const justSwitched = () => performance.now() - tap.t < 4000 && tap.url === location.href && (tap.theme || tap.look !== themeWords());
   function keepLight() {
-    if (!top || siteMode(st.settings, host) !== 'auto') return false;
+    if (!top || st.settings.paused || siteMode(st.settings, host) !== 'auto') return false;
     st.settings = clean({ ...st.settings, sites: { ...st.settings.sites, [host]: 'off' } });
     st.native = false; tap = { t: -1e9 };
     own.off(true);
@@ -231,7 +231,7 @@ export function start(platform) {
     let s = null;
     const fix = (async () => platform.getFix?.(location.href))().catch(() => null);
     try { s = await platform.load(); } catch (e) { note('settings not readable: ' + e); }
-    st.settings = clean(s);
+    st.settings = effective(clean(s));
     st.fix = await Promise.race([fix, new Promise((r) => setTimeout(r, 150, null))]);
     apply('boot');
     fix.then((f) => { if (f && !st.fix) { st.fix = f; if (st.engine === 'dynamic') run('dynamic', st.why); } });
@@ -275,7 +275,7 @@ export function start(platform) {
 
   function update(raw) {
     const before = st.settings;
-    st.settings = clean(raw);
+    st.settings = effective(clean(raw));
     const a = before, b = st.settings;
     const same = a.on === b.on && a.when === b.when && a.pdf === b.pdf && a.text === b.text && a.sites[host] === b.sites[host] && a.pins[host] === b.pins[host];
     if (same) { extras(); return; }

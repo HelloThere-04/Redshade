@@ -1,6 +1,7 @@
 // Settings shared by the extension, the userscript and the popup.
 export const DEFAULTS = Object.freeze({
-  on: true,            // master switch for dark mode
+  paused: false,       // main switch: everything off, all choices below are kept
+  on: true,            // dark mode for all websites
   when: 'always',      // 'always' | 'system' (follow iOS/macOS appearance)
   red: 0,              // 0..100
   text: 'normal',      // 'normal' | 'soft' | 'amber'  (less glaring text)
@@ -20,6 +21,7 @@ export function clean(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const red = Number(r.red);
   const out = {
+    paused: r.paused === true,
     on: typeof r.on === 'boolean' ? r.on : DEFAULTS.on,
     when: r.when === 'system' ? 'system' : 'always',
     red: Number.isFinite(red) ? Math.min(100, Math.max(0, Math.round(red))) : 0,
@@ -35,6 +37,9 @@ export function clean(raw) {
   }
   return out;
 }
+
+// What a page should do right now. While paused nothing applies, but nothing is forgotten.
+export const effective = (s) => (s.paused ? { ...s, on: false, red: 0, text: 'normal', dim: false, sites: {}, pins: {} } : s);
 
 export const normHost = (h) => String(h || '').toLowerCase().replace(/^www\./, '');
 

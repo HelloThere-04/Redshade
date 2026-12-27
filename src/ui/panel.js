@@ -1,10 +1,10 @@
 import { redFilter } from '../core/redfilter.js';
-import { wantsDark } from '../core/settings.js';
+import { wantsDark, effective } from '../core/settings.js';
 // The control panel. Used by the extension popup and by the test userscript.
 const T = {
-  en: { dark: 'Dark mode', system: 'System', site: 'This website', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim bright pictures', dimSub: 'The brighter, the more', more: 'More', engine: 'Method on this website', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
+  en: { allOn: 'All on', allOff: 'All off', kept: 'Your settings are kept', dark: 'Dark mode', system: 'System', site: 'This website', auto: 'Auto', on: 'On', off: 'Off', red: 'Red', text: 'Text', normal: 'Normal', soft: 'Soft', amber: 'Amber', stSoft: 'Already dark, text softened', dim: 'Dim bright pictures', dimSub: 'The brighter, the more', more: 'More', engine: 'Method on this website', dynamic: 'Colours', filter: 'Invert', pdf: 'Darken PDFs',
     stDark: 'Darkened', stFilter: 'Darkened by inverting', stNative: 'Already dark, left alone', stOwn: 'Dark theme of the website', stOff: 'Not changed', stChosen: 'Light, as you chose on this website', noPage: 'Open a website to change it', },
-  de: { dark: 'Dunkelmodus', system: 'System', site: 'Diese Website', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Helle Bilder dimmen', dimSub: 'Je heller, desto stärker', more: 'Mehr', engine: 'Methode auf dieser Website', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
+  de: { allOn: 'Alles an', allOff: 'Alles aus', kept: 'Deine Einstellungen bleiben gespeichert', dark: 'Dunkelmodus', system: 'System', site: 'Diese Website', auto: 'Auto', on: 'An', off: 'Aus', red: 'Rot', text: 'Text', normal: 'Normal', soft: 'Sanft', amber: 'Bernstein', stSoft: 'Schon dunkel, Text gedämpft', dim: 'Helle Bilder dimmen', dimSub: 'Je heller, desto stärker', more: 'Mehr', engine: 'Methode auf dieser Website', dynamic: 'Farben', filter: 'Umkehren', pdf: 'PDFs abdunkeln',
     stDark: 'Abgedunkelt', stFilter: 'Durch Umkehren abgedunkelt', stNative: 'Schon dunkel, unverändert', stOwn: 'Dunkles Design der Website', stOff: 'Nicht verändert', stChosen: 'Hell, wie du es auf der Website gewählt hast', noPage: 'Öffne eine Website, um sie anzupassen', },
 };
 const lang = /^de/i.test(navigator.language) ? 'de' : 'en';
@@ -14,7 +14,8 @@ export const CSS = `
 :host,.p{color-scheme:dark}
 .p{box-sizing:border-box;width:100%;padding:8px 16px 4px;background:#000;color:#f1ebe8;font:400 16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:none;-webkit-user-select:none;user-select:none}
 .p *{box-sizing:border-box}
-.line b{font-weight:600;font-size:17px}
+.line b,.all b{font-weight:600;font-size:17px}.all{border-bottom:1px solid #2b2526;margin-bottom:4px}.all b{display:block}
+.rest{transition:opacity .25s}
 .lab{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:14px;color:#aaa09c}
 .lab output{color:#f1ebe8;font-variant-numeric:tabular-nums;font-size:15px}
 .line{display:flex;align-items:center;gap:12px;min-height:50px}.line .n,.line b{flex:none;min-width:38px}.line .seg{flex:1;max-width:176px;margin-left:auto}.line .seg button{font-size:14px;padding:0}.line output{flex:none;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}.line .red{flex:1;min-width:0}
@@ -27,7 +28,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.2,.4,1)}
 .sw:checked{background:#c8402c}.sw:checked::after{transform:translateX(20px)}
 .row{display:flex;align-items:center;gap:12px;min-height:52px}
-.row span{flex:1}.row small{display:block;color:#aaa09c;font-size:13px}
+.row span{flex:1}.row small:not([hidden]){display:block;color:#aaa09c;font-size:13px}
 .red{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:none;touch-action:pan-y}
 .red::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#efe6e1,#ff9a80 35%,#ff3b20 70%,#f00)}
 .red::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px #0009}
@@ -57,6 +58,9 @@ function seg(label, options, onPick) {
 export function mount(root, { title, save, extra }) {
   let s = null, r = null;
   const status = h('small', { className: 'status' }); status.setAttribute('aria-live', 'polite');
+  // Pauses everything; the choices below stay as they are and come back with it.
+  const all = h('input', { type: 'checkbox', className: 'sw' }); all.setAttribute('role', 'switch'); all.setAttribute('aria-label', t('allOn'));
+  const allName = h('b'), kept = h('small', { textContent: t('kept') }); all.onchange = () => save({ paused: !all.checked });
   // One switch for all websites, one for this website.
   const main = seg(t('dark'), [['off', t('off')], ['on', t('on')], ['system', t('system')]], (v) => save(v === 'off' ? { on: false } : { on: true, when: v === 'system' ? 'system' : 'always' }));
   const systemDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
@@ -78,13 +82,16 @@ export function mount(root, { title, save, extra }) {
     h('div', { className: 'row' }, h('span', {}, t('dim'), h('small', { textContent: t('dimSub') })), dim),
     h('div', { className: 'row' }, h('span', { textContent: t('pdf') }), pdf), engBox);
   if (extra) more.append(extra);
-  const p = h('div', { className: 'p' }, h('div', { className: 'line' }, h('b', { textContent: t('dark') }), main.el), siteBox,
+  const rest = h('div', { className: 'rest' }, h('div', { className: 'line' }, h('b', { textContent: t('dark') }), main.el), siteBox,
     h('div', { className: 'line' }, h('span', { className: 'n', textContent: t('red') }), red, out), more);
+  const p = h('div', { className: 'p' }, h('div', { className: 'row all' }, h('span', {}, allName, kept), all), rest);
   p.setAttribute('role', 'group'); p.setAttribute('aria-label', title);
   addCss(root, CSS);
   root.append(p);
   return (settings, report) => {
-    s = settings; r = report; p.style.filter = redFilter(s.red, true) || 'none';
+    s = settings; r = report; p.style.filter = redFilter(effective(s).red, true) || 'none';
+    all.checked = !s.paused; allName.textContent = t(s.paused ? 'allOff' : 'allOn'); kept.hidden = !s.paused;
+    rest.classList.toggle('dead', s.paused); rest.inert = s.paused;
     main.set(!s.on ? 'off' : s.when === 'system' ? 'system' : 'on');
     if (document.activeElement !== red && root.activeElement !== red) red.value = s.red; out.textContent = red.value + ' %';
     text.set(s.text); dim.checked = s.dim; pdf.checked = s.pdf;

@@ -1,6 +1,6 @@
 // Background script. No analytics and no servers of ours. The only requests it makes
 // re-read style sheets and pictures that the open page already uses.
-import { clean } from '../core/settings.js';
+import { clean, effective } from '../core/settings.js';
 import { findFix } from '../core/sitefix.js';
 import FIXES from 'virtual:fixes';
 
@@ -30,7 +30,7 @@ async function registerGuard(s) {
   const rule = { id: GUARD, matches, excludeMatches: s.on ? off.flatMap(pat) : [], css: [s.on && s.when === 'system' ? 'guard-system.css' : 'guard.css'], runAt: 'document_start', allFrames: true, persistAcrossSessions: true };
   if (old.length) await api.scripting.updateContentScripts([rule]); else await api.scripting.registerContentScripts([rule]);
 }
-const sync = async () => { const s = await settings(); await registerGuard(s).catch(() => {}); native({ type: 'backup', settings: JSON.stringify(s) }); };
+const sync = async () => { const s = await settings(); await registerGuard(effective(s)).catch(() => {}); native({ type: 'backup', settings: JSON.stringify(s) }); };
 api.runtime.onInstalled.addListener(sync);
 api.runtime.onStartup?.addListener(sync);
 api.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.settings) sync(); });

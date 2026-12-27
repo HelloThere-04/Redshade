@@ -54,7 +54,8 @@ function ui() {
   };
   place();
   const root = host.attachShadow({ mode: 'closed' });
-  addCss(root, `button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:var(--emb-ink,#f1ebe8);font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--emb-line,#3a3233);padding:0 8px;background:#000;box-shadow:0 2px 12px #000a;margin:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--emb-sun,#efe6e1) 50%,var(--emb-key,#f03a22) 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
+  addCss(root, `button.dot.idle i{filter:grayscale(1);opacity:.45}
+button.dot{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:48px;min-width:48px;border-radius:24px;color:var(--emb-ink,#f1ebe8);font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--emb-line,#3a3233);padding:0 8px;background:#000;box-shadow:0 2px 12px #000a;margin:0;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button.dot i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--emb-sun,#efe6e1) 50%,var(--emb-key,#f03a22) 50%)}button.dot span{padding-left:10px}button.dot.known span{display:none}button.dot.known{opacity:.8}
 .box{position:absolute;width:min(320px,calc(100vw - 24px));overflow:auto;border-radius:20px;border:1px solid var(--emb-line,#332c2d);box-shadow:0 8px 40px #000a;opacity:0;transform:translateY(12px) scale(.97);transform-origin:bottom;transition:opacity .28s,transform .28s;pointer-events:none;visibility:hidden}
 .box.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 
@@ -85,7 +86,8 @@ function ui() {
   addEventListener('resize', () => { if (box.classList.contains('open')) arrange(); });
   const toggle = (o = !box.classList.contains('open')) => { if (o) arrange(); box.classList.toggle('open', o); if (o) refresh(); };
   root.append(box, dot);
-  show = mount(box, { title: 'Dark & red (test)', save, extra: x });
+  const paint = mount(box, { title: 'Dark & red (test)', save, extra: x });
+  show = (s, r) => { paint(s, r); dot.classList.toggle('idle', s.paused); };
   document.addEventListener('pointerdown', (e) => { if (!e.composedPath().includes(host)) toggle(false); }, true);
   // Drag the button out of the way; it snaps to the nearer edge and stays there on every website.
   let from = null, dragged = false;
