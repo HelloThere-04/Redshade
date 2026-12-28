@@ -3,43 +3,23 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "1.00",
+      "displayPrice": "2.00",
       "familyShareable": false,
-      "internalID": "1",
+      "internalID": "2",
       "localizations": [
         {
-          "description": "Optional tip. Unlocks nothing.",
-          "displayName": "A sip of coffee",
+          "description": "Optional tip. Every feature stays free.",
+          "displayName": "Half a coffee",
           "locale": "en_US"
         },
         {
-          "description": "Freiwillig. Schaltet nichts frei.",
-          "displayName": "Ein Schluck Kaffee",
+          "description": "Freiwillig. Alle Funktionen bleiben gratis.",
+          "displayName": "Ein halber Kaffee",
           "locale": "de"
         }
       ],
-      "productID": "app.kindlab.darkred.tip1",
-      "referenceName": "Tip 1",
-      "type": "Consumable"
-    },
-    {
-      "displayPrice": "3.00",
-      "familyShareable": false,
-      "internalID": "3",
-      "localizations": [
-        {
-          "description": "Optional tip. Unlocks nothing.",
-          "displayName": "Half a cup",
-          "locale": "en_US"
-        },
-        {
-          "description": "Freiwillig. Schaltet nichts frei.",
-          "displayName": "Eine halbe Tasse",
-          "locale": "de"
-        }
-      ],
-      "productID": "app.kindlab.darkred.tip3",
-      "referenceName": "Tip 3",
+      "productID": "app.kindlab.darkred.tip2",
+      "referenceName": "Tip 2",
       "type": "Consumable"
     },
     {
@@ -48,18 +28,38 @@
       "internalID": "5",
       "localizations": [
         {
-          "description": "Optional tip. Unlocks nothing.",
+          "description": "Optional tip. Every feature stays free.",
           "displayName": "A whole coffee",
           "locale": "en_US"
         },
         {
-          "description": "Freiwillig. Schaltet nichts frei.",
+          "description": "Freiwillig. Alle Funktionen bleiben gratis.",
           "displayName": "Ein ganzer Kaffee",
           "locale": "de"
         }
       ],
       "productID": "app.kindlab.darkred.tip5",
       "referenceName": "Tip 5",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "10.00",
+      "familyShareable": false,
+      "internalID": "10",
+      "localizations": [
+        {
+          "description": "Optional tip. Every feature stays free.",
+          "displayName": "Coffee and cake",
+          "locale": "en_US"
+        },
+        {
+          "description": "Freiwillig. Alle Funktionen bleiben gratis.",
+          "displayName": "Kaffee und Kuchen",
+          "locale": "de"
+        }
+      ],
+      "productID": "app.kindlab.darkred.tip10",
+      "referenceName": "Tip 10",
       "type": "Consumable"
     }
   ],

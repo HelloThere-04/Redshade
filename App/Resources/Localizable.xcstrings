@@ -2,22 +2,12 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
-    "A sip": {
+    "Half a coffee": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Schluck"
-          }
-        }
-      }
-    },
-    "Half a cup": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine halbe Tasse"
+            "value": "Ein halber Kaffee"
           }
         }
       }
@@ -28,6 +18,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein ganzer Kaffee"
+          }
+        }
+      }
+    },
+    "Coffee and cake": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaffee und Kuchen"
+          }
+        }
+      }
+    },
+    "Your thank-you: a second app icon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Dankeschön: ein zweites App-Symbol"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "Ember": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glut"
           }
         }
       }
@@ -292,12 +322,12 @@
         }
       }
     },
-    "Tips unlock nothing. Everything here is already yours.": {
+    "Every feature is free, with or without a tip.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trinkgeld schaltet nichts frei. Alles hier gehört dir schon."
+            "value": "Alle Funktionen sind gratis, mit oder ohne Trinkgeld."
           }
         }
       }

@@ -23,7 +23,7 @@ targets:
       - App/Resources
       - { path: dist/extension/LICENSE-DarkReader.txt, buildPhase: resources }
     dependencies: [{ target: Extension, embed: true }]
-    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: ${q(c.bundleId)}, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, PRODUCT_NAME: App } }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: ${q(c.bundleId)}, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconEmber, PRODUCT_NAME: App } }
     info:
       path: build/App-Info.plist
       properties:
@@ -35,6 +35,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
+        SKIncludeConsumableInAppPurchaseHistory: true
         SharedAppGroup: ${q(group)}
         SharedExtensionID: ${q(ext)}
         PrivacyURL: ${q(c.privacyUrl)}
@@ -62,5 +63,5 @@ ${fs.existsSync('dist/extension') ? fs.readdirSync('dist/extension').filter((f) 
 schemes:
   App: { build: { targets: { App: all, Extension: all } }, run: { config: Debug, storeKitConfiguration: config/Tips.storekit } }
 `);
-const tip = (id, price, name, de) => ({ displayPrice: price, familyShareable: false, internalID: id, localizations: [{ description: 'Optional tip. Unlocks nothing.', displayName: name, locale: 'en_US' }, { description: 'Freiwillig. Schaltet nichts frei.', displayName: de, locale: 'de' }], productID: `${c.bundleId}.tip${id}`, referenceName: `Tip ${id}`, type: 'Consumable' });
-fs.writeFileSync('config/Tips.storekit', JSON.stringify({ identifier: 'TIPS0001', nonRenewingSubscriptions: [], products: [tip('1', '1.00', 'A sip of coffee', 'Ein Schluck Kaffee'), tip('3', '3.00', 'Half a cup', 'Eine halbe Tasse'), tip('5', '5.00', 'A whole coffee', 'Ein ganzer Kaffee')], settings: { _locale: 'de_CH', _storefront: 'CHE' }, subscriptionGroups: [], version: { major: 4, minor: 0 } }, null, 2));
+const tip = (id, price, name, de) => ({ displayPrice: price, familyShareable: false, internalID: id, localizations: [{ description: 'Optional tip. Every feature stays free.', displayName: name, locale: 'en_US' }, { description: 'Freiwillig. Alle Funktionen bleiben gratis.', displayName: de, locale: 'de' }], productID: `${c.bundleId}.tip${id}`, referenceName: `Tip ${id}`, type: 'Consumable' });
+fs.writeFileSync('config/Tips.storekit', JSON.stringify({ identifier: 'TIPS0001', nonRenewingSubscriptions: [], products: [tip('2', '2.00', 'Half a coffee', 'Ein halber Kaffee'), tip('5', '5.00', 'A whole coffee', 'Ein ganzer Kaffee'), tip('10', '10.00', 'Coffee and cake', 'Kaffee und Kuchen')], settings: { _locale: 'de_CH', _storefront: 'CHE' }, subscriptionGroups: [], version: { major: 4, minor: 0 } }, null, 2));

@@ -147,7 +147,7 @@ struct TipCard: View {
                         Text("That really makes my day.").foregroundStyle(Theme.quiet)
                     } else {
                         Text(jar.chosen.label).font(.title3.bold()).contentTransition(.opacity)
-                        Text("Tips unlock nothing. Everything here is already yours.").font(.subheadline).foregroundStyle(Theme.quiet)
+                        Text("Every feature is free, with or without a tip.").font(.subheadline).foregroundStyle(Theme.quiet)
                     }
                 }
             }
@@ -175,7 +175,10 @@ struct TipCard: View {
                 if jar.phase == .pending { Text("Waiting for approval.").font(.subheadline).foregroundStyle(Theme.quiet) }
                 if jar.loadFailed { Text("The tip jar is not available right now.").font(.subheadline).foregroundStyle(Theme.quiet) }
             }
+            if jar.supporter { IconChoice().transition(.opacity) }
         }
+        .overlay { if jar.phase == .thanks { Sparks(strength: jar.chosen.fill) } }
+        .sensoryFeedback(trigger: jar.phase) { _, now in now == .thanks ? .success : nil }
     }
 }
 

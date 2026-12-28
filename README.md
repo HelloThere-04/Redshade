@@ -1,8 +1,8 @@
-# Working Title
+# Redshade
 
 Dark mode for every website in Safari on iPhone and iPad, plus a red mode that turns the whole page pure red on black for the night.
 
-Free. No account, no ads, no tracking, no locked features.
+Free. No account, no ads, no tracking, no locked features. Leaving a tip in the app is optional and brings a second app icon, nothing else.
 
 ## What it does
 

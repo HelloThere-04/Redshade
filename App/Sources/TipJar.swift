@@ -1,7 +1,8 @@
 import StoreKit
 import SwiftUI
 
-/// Three optional tips. They unlock nothing.
+/// Three optional tips. Every feature is free without them. Any tip, small or large,
+/// brings the same small thank-you: a few sparks and a second app icon.
 @MainActor @Observable
 final class TipJar {
     enum Phase: Equatable { case ready, buying, thanks, pending, failed }
@@ -10,15 +11,16 @@ final class TipJar {
     static let sizes: [Size] = {
         let base = Bundle.main.bundleIdentifier ?? ""
         return [
-            Size(id: base + ".tip1", fill: 0.2, label: "A sip"),
-            Size(id: base + ".tip3", fill: 0.6, label: "Half a cup"),
-            Size(id: base + ".tip5", fill: 1.0, label: "A whole coffee"),
+            Size(id: base + ".tip2", fill: 0.45, label: "Half a coffee"),
+            Size(id: base + ".tip5", fill: 0.85, label: "A whole coffee"),
+            Size(id: base + ".tip10", fill: 1.0, label: "Coffee and cake"),
         ]
     }()
 
     private(set) var products: [String: Product] = [:]
     private(set) var phase: Phase = .ready
     private(set) var loadFailed = false
+    private(set) var supporter = Shared.store.bool(forKey: Shared.Key.hasTipped)
     var choice = TipJar.sizes[0].id
     private var updates: Task<Void, Never>?
 
@@ -26,6 +28,7 @@ final class TipJar {
         updates = Task { [weak self] in
             for await result in StoreKit.Transaction.updates { await self?.finish(result) }
         }
+        if !supporter { Task { [weak self] in await self?.lookBack() } }
     }
 
     var chosen: Size { Self.sizes.first { $0.id == choice } ?? Self.sizes[0] }
@@ -58,7 +61,20 @@ final class TipJar {
         guard transaction.revocationDate == nil else { return }
         Shared.store.set(true, forKey: Shared.Key.hasTipped)
         Shared.store.set(true, forKey: Shared.Key.noteDone)
+        supporter = true
         set(.thanks)
+    }
+
+    /// Brings the icon back after a new install or on another device.
+    private func lookBack() async {
+        let ids = Set(Self.sizes.map(\.id))
+        for await result in StoreKit.Transaction.all {
+            guard case .verified(let transaction) = result, ids.contains(transaction.productID), transaction.revocationDate == nil else { continue }
+            Shared.store.set(true, forKey: Shared.Key.hasTipped)
+            Shared.store.set(true, forKey: Shared.Key.noteDone)
+            supporter = true
+            return
+        }
     }
 
     func reset() { set(.ready) }

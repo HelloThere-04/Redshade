@@ -17,7 +17,7 @@ Replace `<id>` with the bundle ID from `config/app.json`.
 ## C. App Store Connect
 1. Apps, +, New App: iOS, your name, bundle ID `<id>`.
 2. Business: the Paid Apps agreement with bank and tax details must be active, otherwise tips do not load.
-3. In-App Purchases, Consumable, three times: `<id>.tip1` CHF 1, `<id>.tip3` CHF 3, `<id>.tip5` CHF 5. Base country Switzerland. Each needs a name, a description and a screenshot for the review.
+3. In-App Purchases, Consumable, three times: `<id>.tip2` CHF 2, `<id>.tip5` CHF 5, `<id>.tip10` CHF 10. Base country Switzerland. Each needs a name, a description and a screenshot for the review.
 
 ## D. GitHub Secrets (Settings, Secrets and variables, Actions)
 | Secret | What |
