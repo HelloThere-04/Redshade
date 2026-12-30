@@ -2,7 +2,8 @@ import { redFilter } from './redfilter.js';
 const $ = (s) => document.querySelector(s), clamp = (x) => Math.min(1, Math.max(0, x));
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-// Scrolling moves the two blinds, then the black disc in front of the sun.
+// Scrolling moves the two blinds, then the black disc in front of the sun. At the end the disc
+// shrinks away and a red moon is left: a zero next to "Free forever" read like "0 free forever".
 const blind = $('.blind'), stage = $('.blind .stage'), zero = $('.zero'), sky = $('.zero .stage'), words = $('.words');
 const HALF = 0.46, REST = 0.08;       // share of the way for each blind, and a pause between them
 const picture = $('.day img'), install = $('#install');
@@ -23,8 +24,8 @@ function draw() {
   stage.classList.toggle('second', p >= HALF + REST / 2);
   const q = clamp(-zero.getBoundingClientRect().top / range(zero));
   sky.style.setProperty('--c', (1 - (1 - clamp(q / 0.3)) ** 2).toFixed(4));
-  sky.style.setProperty('--d', clamp((q - 0.74) / 0.1).toFixed(3));
-  words.dataset.n = q < 0.16 ? '' : q < 0.34 ? 0 : q < 0.48 ? 1 : q < 0.62 ? 2 : q < 0.76 ? 3 : 'end';
+  sky.style.setProperty('--d', clamp((q - 0.7) / 0.1).toFixed(3));
+  words.dataset.n = q < 0.16 ? '' : q < 0.34 ? 0 : q < 0.48 ? 1 : q < 0.62 ? 2 : q < 0.7 ? 3 : q < 0.78 ? '' : 'end';
 }
 const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
 addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); calm.addEventListener('change', queue);

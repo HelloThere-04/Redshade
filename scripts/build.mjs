@@ -18,7 +18,7 @@ const common = { bundle: true, format: 'iife', target: ['safari26'], legalCommen
 fs.mkdirSync('dist', { recursive: true }); fs.mkdirSync('tests/out', { recursive: true });
 
 const TEST = ['Dark and red mode (test)', 'Test version: dark mode for every site, plus a pure red mode'];
-const head = (name, about, more = '') => `// ==UserScript==
+const head = (name, about, more = '', hello = '') => `// ==UserScript==
 // @name         ${name}
 // @description  ${about}
 // @version      ${pkg.version}
@@ -30,14 +30,29 @@ const head = (name, about, more = '') => `// ==UserScript==
 // @grant        GM.setValue
 // @grant        GM.xmlHttpRequest
 ${more}// ==/UserScript==
-/*
+${hello}/*
 ${NOTICE}
 */`;
 for (const [out, test] of [['dist/dark-red-test.user.js', 'false'], ['tests/out/under-test.js', 'true']]) await build({ ...common, define: { ...common.define, __TEST__: test }, entryPoints: ['src/userscript/main.js'], outfile: out, minify: true, charset: 'utf8', banner: { js: head(...TEST) }, plugins: [virtual(subset), quiet] });
 await build({ ...common, entryPoints: ['tests/live-entry.js'], outfile: 'tests/out/darkreader-only.js', plugins: [virtual(fixes), quiet] });
 // The website offers the same script as a preview, and shows the real red filter. Both are built, never committed.
 const HOME = 'https://redshade.kindlab.app', built = fs.readFileSync('dist/dark-red-test.user.js', 'utf8');
-fs.writeFileSync('site/redshade.user.js', built.replace(head(...TEST), () => head('Redshade (preview)', 'Dark mode for every website, and pure red for the night', `// @updateURL    ${HOME}/redshade.user.js\n// @downloadURL  ${HOME}/redshade.user.js\n`)));
+// People land on this file in Safari and see code, so the first lines tell them that this is right.
+const HELLO = `
+/*
+   You are in the right place. This page of code is Redshade.
+
+   To install it:
+   1. Tap </> next to the address. On iPhone, open the page menu there and choose Userscripts.
+   2. Tap the prompt to install.
+   3. Go to any website and reload it.
+
+   Nothing to tap? Then Userscripts is not switched on yet:
+   ${HOME}/#install
+*/
+
+`;
+fs.writeFileSync('site/redshade.user.js', built.replace(head(...TEST), () => head('Redshade (preview)', 'Dark mode for every website, and pure red for the night', `// @updateURL    ${HOME}/redshade.user.js\n// @downloadURL  ${HOME}/redshade.user.js\n`, HELLO)));
 fs.copyFileSync('src/core/redfilter.js', 'site/redfilter.js');
 const { redFilter } = await import('../src/core/redfilter.js');
 if (!fs.readFileSync('site/style.css', 'utf8').includes(redFilter(100, true, false))) throw new Error('site/style.css: the red layer needs filter:' + redFilter(100, true, false));
