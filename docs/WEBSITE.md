@@ -30,6 +30,22 @@ Help: a greyed-out switch means Screen Time or an app blocker is locking it.
 - Whoever still has "Dark and red mode (test)" in Userscripts must remove it, or both run.
 - `site/img/share.png` is a screenshot of the opening at 1200 x 630.
 
+## Pages for search engines and AI assistants
+Static HTML in `site/`, styled by `pages.css`: `facts/`, `red-mode/`, `safari-dark-mode/`, `dark-mode-or-red-mode/`, `noir-alternative/`, `dark-reader-alternative/`.
+- **`facts/` is the reference.** Whatever changes there also changes in the other pages and in the structured data (`application/ld+json` in every page and in `index.html`).
+- **Keep it a handful of useful pages.** Google treats many near-identical pages as spam. No `llms.txt`: Google does not use it.
+- Every claim about another product has a source and a date. Check prices again before changing the date. No ratings in the structured data until real ones exist. No health claims.
+- A new page needs a line in `sitemap.xml` (with a true `lastmod`), one in `_headers` (`no-transform`, otherwise Cloudflare hides the contact address from bots) and a footer link on every page.
+- After publishing: `node scripts/indexnow.mjs --send` tells Bing and others.
+
+What to change when:
+| Event | Change |
+|---|---|
+| Licence merged | `facts/`: "Source code" becomes open source, MIT License |
+| Firefox version in the store | `facts/` (runs on, Chrome and Android answer), `dark-reader-alternative/`, `operatingSystem` in the structured data |
+| App Store release | status, buttons and "Not yet, preview only" on all pages, `downloadUrl` in the structured data |
+| New name | everything, plus redirects |
+
 ## House rules of KindLab sites
 - Static files, everything from `'self'` (Content-Security-Policy in `_headers`), no inline styles or scripts, no cookies, no trackers, no third-party requests.
 - All motion stops under Reduce Motion. The text is readable without JavaScript. Check at 390 and 1280 px.
