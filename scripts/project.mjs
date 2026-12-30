@@ -37,7 +37,6 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         SKIncludeConsumableInAppPurchaseHistory: true
         SharedAppGroup: ${q(group)}
-        SharedExtensionID: ${q(ext)}
         PrivacyURL: ${q(c.privacyUrl)}
     entitlements: { path: build/App.entitlements, properties: { com.apple.security.application-groups: [${q(group)}] } }
   Extension:
