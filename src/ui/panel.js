@@ -32,6 +32,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .red{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;background:none;touch-action:pan-y}
 .red::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#efe6e1,#ff9a80 35%,#ff3b20 70%,#f00)}
 .red::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px #0009}
+/* Firefox. Kept apart: an unknown name in a rule would switch off the whole rule. */
+.red::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(90deg,#efe6e1,#ff9a80 35%,#ff3b20 70%,#f00)}
+.red::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px #0009}
 details{margin-top:4px;border-top:1px solid #2b2526}
 summary{min-height:44px;display:flex;align-items:center;color:#cfc6c2;font-size:15px;list-style:none}
 summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid #aaa09c;border-width:0 2px 2px 0;margin-left:auto;margin-right:6px;transform:rotate(45deg);transition:transform .25s}
@@ -55,7 +58,7 @@ function seg(label, options, onPick) {
 }
 
 // save(patch) stores a change; patch values may be functions of the current settings.
-export function mount(root, { title, save, extra }) {
+export function mount(root, { title, save, extra, pdf: hasPdf = true }) {
   let s = null, r = null;
   const status = h('small', { className: 'status' }); status.setAttribute('aria-live', 'polite');
   // Pauses everything; the choices below stay as they are and come back with it.
@@ -80,7 +83,7 @@ export function mount(root, { title, save, extra }) {
   const more = h('details', {}, h('summary', { textContent: t('more') }),
     h('div', { className: 'lab' }, h('span', { textContent: t('text') })), text.el,
     h('div', { className: 'row' }, h('span', {}, t('dim'), h('small', { textContent: t('dimSub') })), dim),
-    h('div', { className: 'row' }, h('span', { textContent: t('pdf') }), pdf), engBox);
+    ...(hasPdf ? [h('div', { className: 'row' }, h('span', { textContent: t('pdf') }), pdf)] : []), engBox);
   if (extra) more.append(extra);
   const rest = h('div', { className: 'rest' }, h('div', { className: 'line' }, h('b', { textContent: t('dark') }), main.el), siteBox,
     h('div', { className: 'line' }, h('span', { className: 'n', textContent: t('red') }), red, out), more);

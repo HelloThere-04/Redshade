@@ -1,7 +1,7 @@
 # Redshade: guide for AI agents
 
 One guide for every coding agent. `CLAUDE.md` only points here. Keep it short and true, and fix it in the same change when you change something it describes.
-Where things stand and what comes next: `docs/STATUS.md`. The website: `docs/WEBSITE.md`. Test app without TestFlight: `docs/SIDELOAD.md`.
+Where things stand and what comes next: `docs/STATUS.md`. The website: `docs/WEBSITE.md`. Test app without TestFlight: `docs/SIDELOAD.md`. Firefox on computers and Android: `docs/FIREFOX.md`.
 
 Redshade is a free Safari Web Extension for iPhone and iPad with a small SwiftUI app around it: dark mode for every website, and a red mode that turns pages pure red on black.
 **This repository is public.** Nothing private goes in: no names, addresses, keys, chat links or device details.
@@ -11,7 +11,7 @@ Redshade is a free Safari Web Extension for iPhone and iPad with a small SwiftUI
 - **Never start a Mac build or a TestFlight upload unless the maintainer asks for it.** The Mac workflow runs by hand or on a `testflight-*` tag only, never on push or pull request.
 - **Free means free:** no locked features, ads, accounts, analytics or server. A tip brings a few sparks and a second app icon, the same for every amount. Nothing else may ever depend on a tip.
 - **No tips, prices or marketing inside the extension** (App Review 4.4). The app never links to the README, GitHub or PayPal, because the README asks for donations.
-- **No licence for our own code yet.** Do not add one. Dark Reader's MIT notice must stay in the app, the extension and the test script.
+- **MIT License** for our own code (`LICENSE`), decided on 30 December 2026. Dark Reader's MIT notice must stay in the app, the extension and the test script.
 - **The visitor's own choice wins.** If somebody switches a website to light with its own button, the site stays light.
 - **Pictures stay as they are** unless "Dim bright pictures" is on. Never invert a photo.
 - **Our own menu is always black, or red in red mode.** No method may ever invert it.
@@ -34,7 +34,7 @@ Order of methods for a page (`src/core/controller.js`):
 | `src/core/images.js` | dimming by glare, dark logos, white canvases, background pictures |
 | `src/core/guard.js` | dark first paint against the white flash |
 | `src/ui/panel.js` | the menu, English and German, used by the popup and the test script |
-| `src/extension/` | background, content script, popup |
+| `src/extension/` | background, content script, popup, the same source for Safari and Firefox |
 | `src/userscript/main.js` | test version for the Userscripts app: round button, drag, hide at the edge |
 | `App/` | SwiftUI app, tip jar, thank-you, extension handler |
 | `scripts/` | build, Xcode project (XcodeGen), signing, German texts, icons |
@@ -46,6 +46,8 @@ Order of methods for a page (`src/core/controller.js`):
     npm ci && npx playwright install webkit chromium && node scripts/get-fixtures.mjs
     npm test                    # builds, then about 90 tests in WebKit (6 to 8 minutes)
     node tests/extension.mjs    # the finished extension in Chromium
+    node tests/firefox.mjs 1/2  # the Firefox build in a real Firefox, first half (then 2/2). FIREFOX=/path
+    npm run firefox             # package and source archive for addons.mozilla.org
     node tests/live.mjs 0 1 out # real websites from tests/sites.txt, then: node tests/live-report.mjs out
     node scripts/project.mjs    # writes project.yml for XcodeGen
 
@@ -64,5 +66,7 @@ Every visible change gets a line in `CHANGELOG.md` and a new version in `package
 - **Several tabs share one store.** Write only what changed, on top of what is stored now, and re-read when a tab becomes visible.
 - **Safari 26 and later ignore `theme-color`.** The toolbar follows real background colours and fixed elements at the edges.
 - **Sideloading tools rename bundle IDs and the app group.** `Shared.swift` looks for the names that are really there.
+- **Firefox keeps extension scripts and the page apart.** The page's `adoptedStyleSheets` takes only sheets made in the page's world, and an array of the page must not call a function of ours: copy it first. Dark Reader's library got this wrong, the build repairs it.
+- **Firefox draws the page's scroll bar outside the page's filters**, so red mode sets `scrollbar-color`.
 - **`100vh` is taller than the visible page on iPad.** Use `100dvh`.
 - **Greyed-out extension switch in iOS Settings:** Screen Time or an app blocker is locking it.

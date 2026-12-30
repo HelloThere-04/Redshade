@@ -2,10 +2,10 @@
 // The page itself gets a chain of CSS filters that turns grey into red. At 100 % the
 // green and blue parts come out below zero, so they are cut off to exactly 0.
 // (Blend layers over the page looked right in tests, but iPadOS paints them solid.)
-import { Sheet, flipFor } from './engines.js';
+import { Sheet, flipFor, isFirefox } from './engines.js';
 import { redFilter, tone } from './redfilter.js';
 
-const sheet = new Sheet('red'), marks = new Sheet('marks');
+const sheet = new Sheet('red'), marks = new Sheet('marks'), bar = new Sheet('bar');
 const MARKS = 'mark,mark *{background-color:#2b2b2b!important;color:#fff!important}';
 // Our own elements live in the browser's top layer, outside the page's filters.
 export function onTop(d) {
@@ -47,11 +47,13 @@ function edges(on, amount, color) {
 
 export function setRed(o) {
   const next = JSON.stringify(o);
-  if (next === current) { sheet.keep(); return; }
+  if (next === current) { keepRed(); return; }
   current = next;
   const r = o.amount / 100;
   if (o.amount >= 60 && o.darkPage) marks.set(MARKS); else if (marks.active) marks.clear();
-  edges(o.strip, o.amount, o.pageColor);
+  edges(o.strip && !isFirefox, o.amount, o.pageColor);
+  // Firefox on a computer draws the page's scroll bar outside the page's filters. Boxes inside the page keep theirs.
+  if (isFirefox) { if (o.strip) bar.set(`html:root{scrollbar-color:${tone([128, 122, 118], o.amount)} ${tone(o.pageColor, o.amount)}!important}:where(body){scrollbar-color:auto}`); else if (bar.active) bar.clear(); }
   if (!o.amount) { sheet.clear(); svg?.remove(); return; }
   const f = o.method === 'svg' ? matrix(r, o.darkPage, o.softText) : redFilter(o.amount, o.darkPage, o.softText);
   if (o.method !== 'svg') svg?.remove();
@@ -59,4 +61,4 @@ export function setRed(o) {
   // Dialogs, menus and full-screen elements are drawn outside the page's own filter.
   sheet.set(`@media screen{html:root{filter:${base}${f}!important}html:root :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${base}${f}!important}html:root :fullscreen{filter:${f}!important}html:root [data-emb-ui=panel]{--emb-ink:${tone([241, 235, 232], o.amount)};--emb-line:${tone([58, 50, 51], o.amount)};--emb-key:${tone([200, 64, 44], o.amount)};--emb-on:${o.amount > 60 ? '#000' : '#fff'};--emb-sun:${tone([239, 230, 225], o.amount)};--emb-bar:${tone([140, 131, 127], o.amount)}}}`);
 }
-export const keepRed = () => sheet.keep();
+export const keepRed = () => { sheet.keep(); bar.keep(); };

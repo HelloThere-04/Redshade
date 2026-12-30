@@ -1,6 +1,7 @@
 {
   "name": "Redshade",
   "bundleId": "app.kindlab.darkred",
+  "firefoxId": "darkred@kindlab.app",
   "privacyUrl": "https://redshade.kindlab.app/privacy/",
   "minimumIOS": "26.0"
 }
