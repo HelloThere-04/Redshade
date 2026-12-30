@@ -3,6 +3,7 @@
 A small, compact landing page at **redshade.kindlab.app**. English. Status: live since 30 December 2026. **Every merge to `main` publishes it within a minute or two.**
 
 ## What it must do
+- Lead with red: "Red mode for every website, with a full dark mode built in." Safari has had its own dark mode for websites since iOS 27.3, so dark alone is not special.
 - Show in one scroll what the extension does.
 - Make very clear that it is **free forever**: 0 cost, 0 ads, 0 trackers, 0 accounts. An optional tip in the app is the only money.
 - Explain how to install the preview before the App Store version exists.
@@ -28,7 +29,7 @@ Help: a greyed-out switch means Screen Time or an app blocker is locking it.
 - `npm run build` writes `site/redshade.user.js` (the test script, named "Redshade (preview)", with update addresses) and `site/redfilter.js`. Both are ignored by git, so Cloudflare Pages (project `redshade`) runs the build: Node 22, build command `npm run build`, output folder `site`.
 - Still to do: try the install by link once on a device.
 - Whoever still has "Dark and red mode (test)" in Userscripts must remove it, or both run.
-- `site/img/share.png` is a screenshot of the opening at 1200 x 630.
+- `site/img/share-red.png` is a screenshot of the opening at 1200 x 630.
 
 ## Pages for search engines and AI assistants
 Static HTML in `site/`, styled by `pages.css`: `facts/`, `red-mode/`, `safari-dark-mode/`, `dark-mode-or-red-mode/`, `noir-alternative/`, `dark-reader-alternative/`.
