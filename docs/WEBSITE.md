@@ -1,0 +1,34 @@
+# Website plan
+
+A small, compact landing page at **redshade.kindlab.app**. English. Status: idea, picture and font are ready on the branch `website` (`site/`), the page itself is not written.
+
+## What it must do
+- Show in one scroll what the extension does.
+- Make very clear that it is **free forever**: 0 francs, 0 ads, 0 trackers, 0 accounts. An optional tip in the app is the only money.
+- Explain how to install the preview before the App Store version exists.
+
+## Idea: the page is the demonstration
+1. **The blind.** The page opens white and glaring: "The web at midnight / is too bright." While scrolling, a black blind with a pull ring comes down over it ("is dark now."), then a red one ("is red."). Technically three identical layers of the first screen, cut with `clip-path` along the moving edge. The red layer uses the real filter from `src/core/redfilter.js`. The ring can be dragged.
+2. **The zero.** A bright sun; a black disc slides in front of it until only a ring is left: a 0. Beside it the words change while scrolling: 0 francs, 0 ads, 0 trackers, 0 accounts. At the end the ring is pure red. Heading: "Free forever."
+3. **Try it.** A small sample page with the real controls: dark mode, red slider, soft or amber text, dim bright pictures.
+4. **Install the preview** (below).
+5. **What it can't do**, short and honest, then links to GitHub and privacy.
+
+Colours: pure white, pure black, pure red `#ff0000`, nothing between. Typeface: Atkinson Hyperlegible Next (made for legibility, SIL Open Font License, self-hosted).
+
+## Install steps for the preview
+1. Install the free app Userscripts from the App Store, open it once and choose a folder.
+2. Settings, Apps, Safari, Extensions, Userscripts: switch on, and allow all websites.
+3. Open the preview link in Safari (its path must end in `.user.js`). Open Userscripts in Safari's page menu and tap the install prompt.
+4. Reload any website. The round button is at the bottom right.
+
+Help: a greyed-out switch means Screen Time or an app blocker is locking it.
+Before publishing: rename the script from "Dark and red mode (test)" to "Redshade (preview)", serve it as `/redshade.user.js`, and add `@updateURL` and `@downloadURL`, so the app can offer updates. The install by link has not been tried on a device yet.
+
+## House rules of KindLab sites
+- Static files, everything from `'self'` (Content-Security-Policy in `_headers`), no inline styles or scripts, no cookies, no trackers, no third-party requests.
+- All motion stops under Reduce Motion. The text is readable without JavaScript. Check at 390 and 1280 px.
+- "Designed by KindLab" with the mark (`brand/kindlab-mark-small.svg` in the Kindlab repository) in the footer, linked to kindlab.app.
+- A privacy page. If nothing is counted, say so, and do not claim that nobody sees an IP address: the host does.
+- Hosting: Cloudflare Pages project connected to this repository, output folder `site`, address redshade.kindlab.app. Publishing needs the maintainer's go-ahead.
+- Afterwards, in the Kindlab repository: a project card, a log entry, the site list in `AGENTS.md`, the sitemap index.

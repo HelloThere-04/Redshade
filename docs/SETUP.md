@@ -38,4 +38,4 @@ GitHub cannot show a secret again. Secrets of another repository have to be ente
 
 ## E. Build
 1. Actions, "iPhone and iPad", Run workflow, upload off: checks that everything compiles. Needs no secrets.
-2. The same with upload on, or a tag `testflight-0.1.0-a`: sends the build to TestFlight.
+2. The same with upload on, or a tag `testflight-0.1.10-a`: sends the build to TestFlight.

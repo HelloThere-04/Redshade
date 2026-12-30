@@ -4,6 +4,8 @@ Dark mode for every website in Safari on iPhone and iPad, plus a red mode that t
 
 Free. No account, no ads, no tracking, no locked features. Leaving a tip in the app is optional and brings a second app icon, nothing else.
 
+**Status:** in development. There is a test version for the Userscripts app, but nothing on TestFlight or the App Store yet. See [docs/STATUS.md](docs/STATUS.md) and the [changelog](CHANGELOG.md).
+
 ## What it does
 
 - **Dark mode on every site.** Pages that are already dark are recognised and left alone. You can switch each site on or off.
@@ -37,10 +39,7 @@ Everything stays on your device. The extension has no server. The only requests 
 
 The iPhone app is built by GitHub Actions, see `.github/workflows/ios.yml`. The name and bundle ID are in `config/app.json`.
 
-## Support
-
-<!-- Put the PayPal link below -->
-If you like it, you can [send a tip with PayPal](#support).
+<!-- Support section with the PayPal link goes here once the link exists. -->
 
 ## Credits and licences
 

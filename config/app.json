@@ -1,6 +1,6 @@
 {
   "name": "Redshade",
   "bundleId": "app.kindlab.darkred",
-  "privacyUrl": "https://kindlab.app/darkred/privacy",
+  "privacyUrl": "https://redshade.kindlab.app/privacy/",
   "minimumIOS": "26.0"
 }
