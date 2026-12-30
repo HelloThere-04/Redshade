@@ -8,11 +8,11 @@ A small, compact landing page at **redshade.kindlab.app**. English. Status: live
 - Explain how to install the preview before the App Store version exists.
 
 ## Idea: the page is the demonstration
-1. **The blind.** The page opens white and glaring: "The web at midnight / is too bright." While scrolling, a black blind with a pull ring comes down over it ("is dark now."), then a red one ("is red."). Technically three identical layers of the first screen, cut with `clip-path` along the moving edge. The red layer uses the real filter from `src/core/redfilter.js`. The ring can be dragged.
+1. **The blind.** The page opens white and glaring: "The web at midnight / is too bright." While scrolling, a black blind with a pull ring comes down over it as far as the picture ("is dark now."; dark mode leaves pictures alone, and a ring sliding over an unchanged picture looked like a bug), then a red one ("is red."). Technically three identical layers of the first screen, cut with `clip-path` along the moving edge. The red layer uses the real filter from `src/core/redfilter.js`. The ring can be dragged.
 2. **The zero.** A bright sun; a black disc slides in front of it until only a ring is left: a 0. Beside it the words change while scrolling: 0 francs, 0 ads, 0 trackers, 0 accounts. At the end the ring is pure red. Heading: "Free forever."
 3. **Try it.** A small sample page with the real controls: dark mode, red slider, soft or amber text, dim bright pictures.
 4. **Install the preview** (below).
-5. **What it can't do**, short and honest, then links to GitHub and privacy.
+5. **Good to know**: three short, honest limits, then links to GitHub and privacy.
 
 Colours: pure white, pure black, pure red `#ff0000`, nothing between. Typeface: Atkinson Hyperlegible Next (made for legibility, SIL Open Font License, self-hosted).
 

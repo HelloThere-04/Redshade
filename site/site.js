@@ -5,15 +5,22 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 // Scrolling moves the two blinds, then the black disc in front of the sun.
 const blind = $('.blind'), stage = $('.blind .stage'), zero = $('.zero'), sky = $('.zero .stage'), words = $('.words');
 const HALF = 0.46, REST = 0.08;       // share of the way for each blind, and a pause between them
+const picture = $('.day img'), install = $('#install');
 const range = (el) => el.offsetHeight - innerHeight;
+const sill = () => (picture.offsetTop + 1) / stage.offsetHeight;
 let queued = false;
 function draw() {
   queued = false;
+  const top = (el) => el.getBoundingClientRect().top, bottom = (el) => el.getBoundingClientRect().bottom;
+  const lit = calm.matches ? bottom($('.day')) > 0 : top(blind) > -2;
+  document.documentElement.dataset.top = lit ? 'day' : top(install) <= 0 && bottom(install) > 0 ? 'red' : 'dark';
   if (calm.matches) return;
   const p = clamp(-blind.getBoundingClientRect().top / range(blind));
-  stage.style.setProperty('--a', clamp(p / HALF).toFixed(4));
+  // Dark mode leaves pictures alone, so the black blind ends where the picture begins.
+  stage.style.setProperty('--a', (clamp(p / HALF) * sill()).toFixed(4));
   stage.style.setProperty('--b', clamp((p - HALF - REST) / HALF).toFixed(4));
-  stage.classList.toggle('second', p >= HALF);
+  stage.classList.toggle('done', p >= HALF);
+  stage.classList.toggle('second', p >= HALF + REST / 2);
   const q = clamp(-zero.getBoundingClientRect().top / range(zero));
   sky.style.setProperty('--c', (1 - (1 - clamp(q / 0.3)) ** 2).toFixed(4));
   sky.style.setProperty('--d', clamp((q - 0.74) / 0.1).toFixed(3));
@@ -32,7 +39,7 @@ document.querySelectorAll('.pull').forEach((ring, i) => {
     if (!from) return;
     const dy = e.clientY - from.y;
     if (Math.abs(dy) > 5) moved = true;
-    if (moved) scrollTo({ top: Math.max(to(0), Math.min(to(1), from.at + (dy / innerHeight) * range(blind) * HALF)), behavior: 'instant' });
+    if (moved) scrollTo({ top: Math.max(to(0), Math.min(to(1), from.at + (dy / (innerHeight * (i ? 1 : sill()))) * range(blind) * HALF)), behavior: 'instant' });
   };
   ring.onpointerup = ring.onpointercancel = () => { from = null; };
   ring.onclick = () => { if (!moved) scrollTo({ top: to(1) + 2, behavior: 'smooth' }); moved = false; };
