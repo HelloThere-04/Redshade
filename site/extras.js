@@ -57,9 +57,13 @@ const pages = {
     const run = () => { if (!on && eyes < 1) { on = true; last = performance.now(); requestAnimationFrame(tick); } };
     const lamp = (kind, text) => () => { if (busy) return; busy = true; sky.dataset.lamp = kind; say.textContent = text; if (kind === 'white') { eyes = 0; found = false; draw(); } setTimeout(() => { delete sky.dataset.lamp; busy = false; if (!calm.matches) run(); }, 1600); };
     white.onclick = lamp('white', 'All gone. A few seconds of bright light are enough, and your eyes start again.');
-    red.onclick = lamp('red', 'The stars are still there. Dim red light leaves your night vision alone.');
+    red.onclick = lamp('red', 'The stars are still there. Dim red light hardly touches your night vision.');
     if (calm.matches) { eyes = 0.92; draw(); } else new IntersectionObserver(([e]) => { if (e.isIntersecting) run(); else on = false; }).observe(sky);
     addEventListener('resize', draw);
+    // Red ink on white paper disappears under a red lamp.
+    const slip = $('.slip'), light = make('button', { type: 'button', textContent: 'Red lamp' }); light.setAttribute('aria-pressed', 'false');
+    after(slip, make('div', { className: 'keys' }, light));
+    light.onclick = () => light.setAttribute('aria-pressed', slip.classList.toggle('lamp'));
   },
 
   // A lamp cord switches this page to white. Pull it too often and the bulb gives up.

@@ -4,6 +4,7 @@ A small, compact landing page at **redshade.kindlab.app**. English. Status: live
 
 ## What it must do
 - Lead with red: "Red mode for every website, with a full dark mode built in." Safari has had its own dark mode for websites since iOS 27.3, so dark alone is not special.
+- Sell it: strengths and the evidence for them go first. Points without evidence are left out, not argued about, and every claim keeps its source. Limits stay where people need them before installing.
 - Show in one scroll what the extension does.
 - Make very clear that it is **free forever**: 0 cost, 0 ads, 0 trackers, 0 accounts. An optional tip in the app is the only money.
 - Explain how to install the preview before the App Store version exists.

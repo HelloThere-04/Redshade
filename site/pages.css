@@ -66,6 +66,10 @@ footer [aria-current]{text-decoration:none;font-weight:700}
 .sky[data-lamp=red]>i{opacity:1;background:radial-gradient(ellipse at 22% 110%,rgb(255 0 0/.75),transparent 62%)}
 .sky .keys{position:absolute;left:16px;bottom:16px}
 
+.slip{background:#fff;color:#000;font-weight:800;font-size:clamp(26px,5vw,44px);line-height:1.2;padding:1em .8em;margin-top:22px;border-radius:clamp(12px,2vw,22px);transition:background .5s}
+.slip b{color:var(--red);font-weight:inherit}.slip.lamp{background:var(--red)}
+.slip+.keys{margin-top:16px}
+
 .guide{position:relative}
 .cord{position:absolute;top:0;right:max(8vw,22px);width:64px;height:132px;padding:0;border:0;background:none;cursor:pointer}
 .cord::before{content:"";position:absolute;left:30px;top:0;width:4px;height:78px;background:var(--red)}
