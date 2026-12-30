@@ -10,7 +10,10 @@ const virtual = (data) => ({ name: 'fixes', setup(b) { b.onResolve({ filter: /^v
 const quiet = { name: 'quiet', setup(b) { b.onLoad({ filter: /darkreader\.mjs$/ }, async (a) => {
   const src = fs.readFileSync(a.path, 'utf8').replace(/\r\n/g, '\n'), probe = 'if (!window.chrome) {\n    window.chrome = {};\n}\n';
   if (src.split(probe).length !== 2 || /(window|globalThis|self)\.chrome\b/.test(src.replace(probe, '')) || /\bbrowser\.runtime/.test(src)) throw new Error('Dark Reader changed how it talks to the browser, check scripts/build.mjs');
-  return { contents: src.replace(probe, 'const chrome = {};\n'), loader: 'js' };
+  // Firefox does not let the page's own array call a function of the extension: copy the array first.
+  const list = /getAdoptedSheets\(node\)\.(filter|find)\(/g;
+  if (src.match(list)?.length !== 2) throw new Error('Dark Reader changed how it watches style sheets, check scripts/build.mjs');
+  return { contents: src.replace(probe, 'const chrome = {};\n').replace(list, '[...getAdoptedSheets(node)].$1('), loader: 'js' };
 }); } };
 const LICENSE = fs.readFileSync('vendor/darkreader/LICENSE', 'utf8').trim();
 const NOTICE = `Dark mode engine and site fixes: Dark Reader, https://github.com/darkreader/darkreader\n\n${LICENSE}`;

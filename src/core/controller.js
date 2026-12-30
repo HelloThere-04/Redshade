@@ -17,7 +17,7 @@ export function whenRoot(fn) {
 }
 
 export function start(platform) {
-  const top = window.top === window, host = pageHost();
+  const top = window.top === window, host = platform.host || pageHost();
   const sys = matchMedia('(prefers-color-scheme: dark)');
   const t0 = performance.now();
   const st = { engine: null, native: false, why: 'starting', settings: clean(DEFAULTS), fix: null, fixLoaded: false, checks: 0, spent: 0, sig: '', log: [] };

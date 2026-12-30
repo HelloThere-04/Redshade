@@ -1,8 +1,10 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { GUARD_CSS_TEXT } from '../src/core/guard.js';
-export default async function ({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE }) {
-  const out = 'dist/extension'; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/icons', { recursive: true });
-  const o = { ...common, define: { ...common.define, __TEST__: 'false' }, minify: true, banner: { js: `/*\n${NOTICE}\n*/` } };
+// Two builds from the same source: dist/extension for Safari, dist/firefox for Firefox on computers and Android.
+export default async function (a) { await make(a, 'dist/extension', false); await make(a, 'dist/firefox', true); }
+async function make({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE }, out, firefox) {
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out + '/icons', { recursive: true });
+  const o = { ...common, ...(firefox && { target: ['firefox140'] }), define: { ...common.define, __TEST__: 'false' }, minify: true, banner: { js: `/*\n${NOTICE}\n*/` } };
   await build({ ...o, entryPoints: ['src/extension/content.js'], outfile: out + '/content.js', plugins: [quiet] });
   await build({ ...o, entryPoints: ['src/extension/background.js'], outfile: out + '/background.js', plugins: [virtual(fixes)] });
   await build({ ...o, entryPoints: ['src/extension/popup.js'], outfile: out + '/popup.js', banner: {} });
@@ -17,11 +19,13 @@ export default async function ({ build, common, virtual, quiet, fixes, cfg, pkg,
   for (const [l, d] of Object.entries(loc)) { fs.mkdirSync(`${out}/_locales/${l}`, { recursive: true }); fs.writeFileSync(`${out}/_locales/${l}/messages.json`, msg({ name: cfg.name, description: d })); }
   fs.writeFileSync(out + '/manifest.json', JSON.stringify({
     manifest_version: 3, default_locale: 'en', name: '__MSG_name__', description: '__MSG_description__', version: pkg.version, icons,
-    background: { scripts: ['background.js'], persistent: false },
+    background: { scripts: ['background.js'], ...(!firefox && { persistent: false }) },
     action: { default_popup: 'popup.html', default_icon: tool },
     content_scripts: [{ matches: ['*://*/*'], js: ['content.js'], run_at: 'document_start', all_frames: true, match_about_blank: true }],
-    permissions: ['storage', 'scripting', 'nativeMessaging', 'activeTab'], host_permissions: ['*://*/*'],
+    permissions: ['storage', 'scripting', ...(firefox ? [] : ['nativeMessaging']), 'activeTab'], host_permissions: ['*://*/*'],
+    // 140 and 142 are the first versions with Firefox's own notice about data collection.
+    ...(firefox && { browser_specific_settings: { gecko: { id: cfg.firefoxId, strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } }, gecko_android: { strict_min_version: '142.0' } } }),
   }, null, 2));
   let kb = 0; for (const f of fs.readdirSync(out, { recursive: true })) { const st = fs.statSync(path.join(out, String(f))); if (st.isFile()) kb += st.size / 1024; }
-  console.log('extension', kb.toFixed(0) + ' KB, content script', (fs.statSync(out + '/content.js').size / 1024).toFixed(0) + ' KB');
+  console.log(firefox ? 'firefox' : 'extension', kb.toFixed(0) + ' KB, content script', (fs.statSync(out + '/content.js').size / 1024).toFixed(0) + ' KB');
 }
