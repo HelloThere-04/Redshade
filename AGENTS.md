@@ -48,6 +48,7 @@ Order of methods for a page (`src/core/controller.js`):
     node tests/live.mjs 0 1 out # real websites from tests/sites.txt, then: node tests/live-report.mjs out
     node scripts/project.mjs    # writes project.yml for XcodeGen
 
+The tests must not depend on installed fonts: GitHub has others than a local machine.
 Every fixed bug gets a test. Look at the screenshots in `tests/out/` too: several bugs passed the tests and were only visible there.
 Every visible change gets a line in `CHANGELOG.md` and a new version in `package.json`.
 
