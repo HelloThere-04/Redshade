@@ -19,7 +19,7 @@ final class ExtensionStatus {
         }
         let next: State = switch enabled {
         case .some(false): .off
-        case .some(true): active ? .on : .waiting
+        case .some(true): active || !Shared.linked ? .on : .waiting
         case .none: active ? .on : .unknown
         }
         withAnimation(.smooth(duration: 0.5)) { state = next }

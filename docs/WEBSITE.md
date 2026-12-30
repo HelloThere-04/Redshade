@@ -1,6 +1,6 @@
 # Website plan
 
-A small, compact landing page at **redshade.kindlab.app**. English. Status: idea, picture and font are ready on the branch `website` (`site/`), the page itself is not written.
+A small, compact landing page at **redshade.kindlab.app**. English. Status: written (`site/`), not published.
 
 ## What it must do
 - Show in one scroll what the extension does.
@@ -23,12 +23,17 @@ Colours: pure white, pure black, pure red `#ff0000`, nothing between. Typeface: 
 4. Reload any website. The round button is at the bottom right.
 
 Help: a greyed-out switch means Screen Time or an app blocker is locking it.
-Before publishing: rename the script from "Dark and red mode (test)" to "Redshade (preview)", serve it as `/redshade.user.js`, and add `@updateURL` and `@downloadURL`, so the app can offer updates. The install by link has not been tried on a device yet.
+
+## Before publishing
+- `npm run build` writes `site/redshade.user.js` (the test script, named "Redshade (preview)", with update addresses) and `site/redfilter.js`. Both are ignored by git, so **Cloudflare must run the build**: build command `npm run build`, output folder `site`.
+- Try the install by link once on a device: it has not been done yet.
+- Whoever still has "Dark and red mode (test)" in Userscripts must remove it, or both run.
+- `site/img/share.png` is a screenshot of the opening at 1200 x 630.
 
 ## House rules of KindLab sites
 - Static files, everything from `'self'` (Content-Security-Policy in `_headers`), no inline styles or scripts, no cookies, no trackers, no third-party requests.
 - All motion stops under Reduce Motion. The text is readable without JavaScript. Check at 390 and 1280 px.
 - "Designed by KindLab" with the mark (`brand/kindlab-mark-small.svg` in the Kindlab repository) in the footer, linked to kindlab.app.
 - A privacy page. If nothing is counted, say so, and do not claim that nobody sees an IP address: the host does.
-- Hosting: Cloudflare Pages project connected to this repository, output folder `site`, address redshade.kindlab.app. Publishing needs the maintainer's go-ahead.
+- Hosting: Cloudflare Pages project connected to this repository, address redshade.kindlab.app. Publishing needs the maintainer's go-ahead.
 - Afterwards, in the Kindlab repository: a project card, a log entry, the site list in `AGENTS.md`, the sitemap index.

@@ -4,7 +4,7 @@ Dark mode for every website in Safari on iPhone and iPad, plus a red mode that t
 
 Free. No account, no ads, no tracking, no locked features. Leaving a tip in the app is optional and brings a second app icon, nothing else.
 
-**Status:** in development. There is a test version for the Userscripts app, but nothing on TestFlight or the App Store yet. See [docs/STATUS.md](docs/STATUS.md) and the [changelog](CHANGELOG.md).
+**Status:** in development. There is a test version for the Userscripts app, and a file for sideloading, but nothing on TestFlight or the App Store yet. See [docs/STATUS.md](docs/STATUS.md) and the [changelog](CHANGELOG.md).
 
 ## What it does
 

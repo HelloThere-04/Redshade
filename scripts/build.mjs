@@ -17,9 +17,10 @@ const NOTICE = `Dark mode engine and site fixes: Dark Reader, https://github.com
 const common = { bundle: true, format: 'iife', target: ['safari26'], legalComments: 'none', define: { __THUNDERBIRD__: 'false' }, logLevel: 'warning' };
 fs.mkdirSync('dist', { recursive: true }); fs.mkdirSync('tests/out', { recursive: true });
 
-const head = `// ==UserScript==
-// @name         Dark and red mode (test)
-// @description  Test version: dark mode for every site, plus a pure red mode
+const TEST = ['Dark and red mode (test)', 'Test version: dark mode for every site, plus a pure red mode'];
+const head = (name, about, more = '') => `// ==UserScript==
+// @name         ${name}
+// @description  ${about}
 // @version      ${pkg.version}
 // @match        *://*/*
 // @run-at       document-start
@@ -28,11 +29,17 @@ const head = `// ==UserScript==
 // @grant        GM.getValue
 // @grant        GM.setValue
 // @grant        GM.xmlHttpRequest
-// ==/UserScript==
+${more}// ==/UserScript==
 /*
 ${NOTICE}
 */`;
-for (const [out, test] of [['dist/dark-red-test.user.js', 'false'], ['tests/out/under-test.js', 'true']]) await build({ ...common, define: { ...common.define, __TEST__: test }, entryPoints: ['src/userscript/main.js'], outfile: out, minify: true, charset: 'utf8', banner: { js: head }, plugins: [virtual(subset), quiet] });
+for (const [out, test] of [['dist/dark-red-test.user.js', 'false'], ['tests/out/under-test.js', 'true']]) await build({ ...common, define: { ...common.define, __TEST__: test }, entryPoints: ['src/userscript/main.js'], outfile: out, minify: true, charset: 'utf8', banner: { js: head(...TEST) }, plugins: [virtual(subset), quiet] });
 await build({ ...common, entryPoints: ['tests/live-entry.js'], outfile: 'tests/out/darkreader-only.js', plugins: [virtual(fixes), quiet] });
+// The website offers the same script as a preview, and shows the real red filter. Both are built, never committed.
+const HOME = 'https://redshade.kindlab.app', built = fs.readFileSync('dist/dark-red-test.user.js', 'utf8');
+fs.writeFileSync('site/redshade.user.js', built.replace(head(...TEST), () => head('Redshade (preview)', 'Dark mode for every website, and pure red for the night', `// @updateURL    ${HOME}/redshade.user.js\n// @downloadURL  ${HOME}/redshade.user.js\n`)));
+fs.copyFileSync('src/core/redfilter.js', 'site/redfilter.js');
+const { redFilter } = await import('../src/core/redfilter.js');
+if (!fs.readFileSync('site/style.css', 'utf8').includes(redFilter(100, true, false))) throw new Error('site/style.css: the red layer needs filter:' + redFilter(100, true, false));
 console.log('userscript', (fs.statSync('dist/dark-red-test.user.js').size / 1024).toFixed(0) + ' KB', 'fixes', subset.length);
 if (fs.existsSync('src/extension/background.js')) (await import('./build-extension.mjs')).default({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE });

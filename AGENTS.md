@@ -1,7 +1,7 @@
 # Redshade: guide for AI agents
 
 One guide for every coding agent. `CLAUDE.md` only points here. Keep it short and true, and fix it in the same change when you change something it describes.
-Where things stand and what comes next: `docs/STATUS.md`. The website plan: `docs/WEBSITE.md`.
+Where things stand and what comes next: `docs/STATUS.md`. The website: `docs/WEBSITE.md`. Test app without TestFlight: `docs/SIDELOAD.md`.
 
 Redshade is a free Safari Web Extension for iPhone and iPad with a small SwiftUI app around it: dark mode for every website, and a red mode that turns pages pure red on black.
 **This repository is public.** Nothing private goes in: no names, addresses, keys, chat links or device details.
@@ -39,6 +39,7 @@ Order of methods for a page (`src/core/controller.js`):
 | `App/` | SwiftUI app, tip jar, thank-you, extension handler |
 | `scripts/` | build, Xcode project (XcodeGen), signing, German texts, icons |
 | `vendor/darkreader/` | site fixes and helpers from Dark Reader, with licence and commit |
+| `site/` | the website, static. `redshade.user.js` and `redfilter.js` in it come from the build |
 | `config/app.json` | name, bundle ID, privacy address, minimum iOS |
 
 ## Commands
@@ -62,5 +63,6 @@ Every visible change gets a line in `CHANGELOG.md` and a new version in `package
 - **CSS variable names collide with websites.** Everything of ours starts with `--emb-` or `data-emb-`.
 - **Several tabs share one store.** Write only what changed, on top of what is stored now, and re-read when a tab becomes visible.
 - **Safari 26 and later ignore `theme-color`.** The toolbar follows real background colours and fixed elements at the edges.
+- **Sideloading tools rename bundle IDs and the app group.** `Shared.swift` looks for the names that are really there.
 - **`100vh` is taller than the visible page on iPad.** Use `100dvh`.
 - **Greyed-out extension switch in iOS Settings:** Screen Time or an app blocker is locking it.
