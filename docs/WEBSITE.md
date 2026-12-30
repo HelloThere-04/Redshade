@@ -1,6 +1,6 @@
 # Website plan
 
-A small, compact landing page at **redshade.kindlab.app**. English. Status: written (`site/`), not published.
+A small, compact landing page at **redshade.kindlab.app**. English. Status: live since 30 December 2026. **Every merge to `main` publishes it within a minute or two.**
 
 ## What it must do
 - Show in one scroll what the extension does.
@@ -24,9 +24,9 @@ Colours: pure white, pure black, pure red `#ff0000`, nothing between. Typeface: 
 
 Help: a greyed-out switch means Screen Time or an app blocker is locking it.
 
-## Before publishing
-- `npm run build` writes `site/redshade.user.js` (the test script, named "Redshade (preview)", with update addresses) and `site/redfilter.js`. Both are ignored by git, so **Cloudflare must run the build**: build command `npm run build`, output folder `site`.
-- Try the install by link once on a device: it has not been done yet.
+## How it is published
+- `npm run build` writes `site/redshade.user.js` (the test script, named "Redshade (preview)", with update addresses) and `site/redfilter.js`. Both are ignored by git, so Cloudflare Pages (project `redshade`) runs the build: Node 22, build command `npm run build`, output folder `site`.
+- Still to do: try the install by link once on a device.
 - Whoever still has "Dark and red mode (test)" in Userscripts must remove it, or both run.
 - `site/img/share.png` is a screenshot of the opening at 1200 x 630.
 
@@ -35,5 +35,5 @@ Help: a greyed-out switch means Screen Time or an app blocker is locking it.
 - All motion stops under Reduce Motion. The text is readable without JavaScript. Check at 390 and 1280 px.
 - "Designed by KindLab" with the mark (`brand/kindlab-mark-small.svg` in the Kindlab repository) in the footer, linked to kindlab.app.
 - A privacy page. If nothing is counted, say so, and do not claim that nobody sees an IP address: the host does.
-- Hosting: Cloudflare Pages project connected to this repository, address redshade.kindlab.app. Publishing needs the maintainer's go-ahead.
+- Hosting: Cloudflare Pages, connected to this repository.
 - Afterwards, in the Kindlab repository: a project card, a log entry, the site list in `AGENTS.md`, the sitemap index.
