@@ -37,5 +37,5 @@ File to base64 in PowerShell, result goes to the clipboard:
 GitHub cannot show a secret again. Secrets of another repository have to be entered anew from the original files.
 
 ## E. Build
-1. Actions, "iPhone and iPad", Run workflow, upload off: checks that everything compiles. Needs no secrets.
-2. The same with upload on, or a tag `testflight-0.1.10-a`: sends the build to TestFlight.
+1. Actions, "iPhone and iPad", Run workflow, upload off: checks that everything compiles and packs a file for sideloading (`docs/SIDELOAD.md`). Needs no secrets.
+2. The same with upload on, or a tag `testflight-0.1.11-a`: sends the build to TestFlight.

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redshade: dark and red mode for Safari</title>
+<meta name="description" content="A free Safari extension for iPhone and iPad. It turns every website dark, or pure red on black for the night. No ads, no accounts, no trackers.">
+<link rel="canonical" href="https://redshade.kindlab.app/">
+<meta property="og:title" content="Redshade: dark and red mode for Safari">
+<meta property="og:description" content="Turns every website dark, or pure red on black for the night. Free, for iPhone and iPad.">
+<meta property="og:image" content="https://redshade.kindlab.app/img/share.png">
+<meta property="og:url" content="https://redshade.kindlab.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#free">Skip the opening</a>
+<main>
+
+<section class="blind" aria-label="Redshade">
+  <div class="stage">
+    <div class="layer day">
+      <div class="screen">
+        <p class="brand">Redshade</p>
+        <h1>The web at midnight <span>is too bright.</span></h1>
+        <p class="lead">Redshade is a free Safari extension for iPhone and iPad. It turns every website dark, or pure red for the night.</p>
+        <a class="button" href="#install">Try the preview</a>
+        <img src="img/lake.webp" srcset="img/lake-small.webp 1000w, img/lake.webp 2000w" sizes="100vw" width="2000" height="1150" alt="An evening lake between mountains, with village lights on the shore">
+      </div>
+    </div>
+    <div class="layer dark"><div class="hold">
+      <div class="screen">
+        <p class="brand" aria-hidden="true">Redshade</p>
+        <p class="h1"><i aria-hidden="true">The web at midnight</i> <span>is dark now.</span></p>
+        <p class="lead" aria-hidden="true">Redshade is a free Safari extension for iPhone and iPad. It turns every website dark, or pure red for the night.</p>
+        <a class="button" href="#install" tabindex="-1" aria-hidden="true">Try the preview</a>
+        <img src="img/lake.webp" srcset="img/lake-small.webp 1000w, img/lake.webp 2000w" sizes="100vw" width="2000" height="1150" alt="">
+      </div></div>
+    </div>
+    <div class="layer red"><div class="hold">
+      <div class="screen">
+        <p class="brand" aria-hidden="true">Redshade</p>
+        <p class="h1"><i aria-hidden="true">The web at midnight</i> <span>is red.</span></p>
+        <p class="lead" aria-hidden="true">Redshade is a free Safari extension for iPhone and iPad. It turns every website dark, or pure red for the night.</p>
+        <a class="button" href="#install" tabindex="-1" aria-hidden="true">Try the preview</a>
+        <img src="img/lake.webp" srcset="img/lake-small.webp 1000w, img/lake.webp 2000w" sizes="100vw" width="2000" height="1150" alt="">
+      </div></div>
+    </div>
+    <button class="pull one" type="button" aria-label="Pull down the dark blind"></button>
+    <button class="pull two" type="button" aria-label="Pull down the red blind"></button>
+  </div>
+</section>
+
+<section class="zero" id="free">
+  <div class="stage">
+    <div class="sun" aria-hidden="true"><div class="moon"></div></div>
+    <div class="words">
+      <ul>
+        <li><b>0</b> francs</li>
+        <li><b>0</b> ads</li>
+        <li><b>0</b> trackers</li>
+        <li><b>0</b> accounts</li>
+      </ul>
+      <h2>Free forever.</h2>
+      <p>Every feature, for everybody. Once the app is out, you can leave a tip in it. A tip brings a few sparks and a second app icon, nothing else.</p>
+    </div>
+  </div>
+</section>
+
+<section class="try" id="try">
+  <h2>Try it on this page</h2>
+  <div class="bench">
+    <div class="view"><article class="sample" id="sample">
+      <p class="paper">The Lakeside Post</p>
+      <h3>The last boat waits for the stars</h3>
+      <p>On clear evenings the ferry leaves the pier a few minutes late. Nobody complains. The captain switches off the deck lights, and the mountains come back. <a href="#try">Read the timetable</a></p>
+      <img src="img/lake-small.webp" width="1000" height="575" alt="The lake at dusk" data-dim=".9">
+      <p>The café by the water stays open until the last guest has gone home. It has one kind of coffee, and it is good.</p>
+      <img src="img/cup.svg" width="800" height="380" alt="A white cup on a white table" data-dim=".4">
+    </article></div>
+    <form class="panel" id="panel">
+      <label class="row"><b>Dark mode</b><input type="checkbox" role="switch" id="dark" checked></label>
+      <div class="row"><label for="red"><b>Red</b></label><input type="range" id="red" min="0" max="100" value="0"><output for="red" id="much">0 %</output></div>
+      <fieldset class="row"><legend>Text</legend>
+        <label><input type="radio" name="text" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="text" value="soft"><span>Soft</span></label>
+        <label><input type="radio" name="text" value="amber"><span>Amber</span></label>
+      </fieldset>
+      <label class="row"><span><b>Dim bright pictures</b><small>The brighter, the more</small></span><input type="checkbox" role="switch" id="dim"></label>
+      <p class="fact" id="fact" aria-live="polite">The page is black now. Pictures keep their colours.</p>
+    </form>
+  </div>
+  <p class="note">The newspaper is made up. The red filter is the one from the extension.</p>
+</section>
+
+<section class="install" id="install">
+  <div class="intro">
+    <h2>Install the preview</h2>
+    <p>The app is not in the App Store yet. Until then Redshade runs inside Userscripts, a free app that adds scripts to Safari.</p>
+    <a class="button" href="redshade.user.js">Open the preview</a>
+  </div>
+  <ol>
+    <li>Install <a href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts from the App Store</a>. Open it once and choose a folder.</li>
+    <li>In Settings, go to Apps, Safari, Extensions, Userscripts. Switch it on and allow all websites.</li>
+    <li>Come back to this page in Safari and tap <b>Open the preview</b>. You will see a page full of code.</li>
+    <li>Tap the page menu next to the address, then Userscripts, then the prompt to install.</li>
+    <li>Reload any website. The round button is at the bottom right.</li>
+  </ol>
+  <p class="help"><b>Is the switch greyed out?</b> Screen Time or an app blocker is locking it. Pause that, switch Userscripts on, then start it again.</p>
+</section>
+
+<section class="limits">
+  <h2>What it can’t do</h2>
+  <ul>
+    <li><b>Stop every flash.</b> Safari decides when an extension may start. A short white flash can still happen, above all right after Safari opens.</li>
+    <li><b>Change Safari itself.</b> Its own pages, its menus and the full-screen video player stay as they are.</li>
+    <li><b>Make red easy to read.</b> Red on black has a contrast of 5.25 to 1 at most, so grey text looks faint.</li>
+    <li><b>Get every website right.</b> Some need a fix of their own. <a href="https://github.com/HelloThere-04/Redshade/issues">Send the address</a> and it can be added.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <a class="maker" href="https://kindlab.app"><img src="img/kindlab-mark.svg" width="20" height="20" alt="">Designed by KindLab</a>
+  <nav aria-label="More"><a href="privacy/">Privacy</a> <a href="https://github.com/HelloThere-04/Redshade">Source on GitHub</a> <a href="mailto:hello@kindlab.app">hello@kindlab.app</a></nav>
+  <p>The dark mode engine comes from <a href="https://github.com/darkreader/darkreader">Dark Reader</a> (MIT License). Redshade is not made or endorsed by Dark Reader Ltd.</p>
+</footer>
+</body>
+</html>

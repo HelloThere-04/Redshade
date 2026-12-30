@@ -2,6 +2,11 @@
 
 All versions so far are test versions for the Userscripts app. Nothing has been released on TestFlight or the App Store yet.
 
+## 0.1.11 (30 December 2026)
+- The iPhone and iPad app compiles for the first time, and there is a file for sideloading it: `docs/SIDELOAD.md`.
+- The app finds its extension and the shared storage when a sideloading tool has renamed them.
+- Website written: `site/`. Not published yet.
+
 ## 0.1.10 (30 December 2026)
 - The round button can be pushed out of sight. A slim bar at the edge brings it back.
 - "All off" reaches other open tabs, and an old tab can no longer switch everything back on.

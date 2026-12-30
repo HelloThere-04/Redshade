@@ -11,3 +11,5 @@ tests/real/
 *.cer
 .env*
 .DS_Store
+site/redshade.user.js
+site/redfilter.js
