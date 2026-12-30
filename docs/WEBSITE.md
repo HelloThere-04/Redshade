@@ -38,6 +38,8 @@ Static HTML in `site/`, styled by `pages.css`: `facts/`, `red-mode/`, `safari-da
 - A new page needs a line in `sitemap.xml` (with a true `lastmod`), one in `_headers` (`no-transform`, otherwise Cloudflare hides the contact address from bots) and a footer link on every page.
 - After publishing: `node scripts/indexnow.mjs --send` tells Bing and others.
 
+**Moving parts** are in `site/extras.js`, on the five guide pages only; `facts/` stays plain. The blind comes down over the pictures. Each page has one thing to play with and one Easter egg: stars that hide a coffee cup (red mode), a lamp cord that breaks at the sixth pull (Safari dark mode), an evening on a slider that ends at three o'clock (dark, warm or red), the word "Noir" in the heading, and a café that closes at the seventh tap (Dark Reader). They are decoration: every fact is in the HTML and readable without JavaScript. Under Reduce Motion nothing moves by itself.
+
 What to change when:
 | Event | Change |
 |---|---|
