@@ -1,0 +1,109 @@
+/* The facts, guide and comparison pages. Black, white and red only, like the start page. */
+.guide{max-width:1000px}
+.guide .brand a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.guide .brand{margin:0}
+.guide h1{margin:clamp(24px,5vw,48px) 0 0}
+.guide .lead{max-width:32em}
+.guide .by{font-size:16px;margin-bottom:clamp(28px,4vw,48px)}
+.guide h2{margin-top:clamp(44px,6vw,68px)}
+.guide h3{font-size:20px;line-height:1.3;margin:26px 0 4px}
+.guide .note{max-width:44em}
+.guide .go{margin-top:28px}.guide .go .button{background:#fff;color:#000}
+
+.guide table{width:100%;border-collapse:collapse;margin-top:22px;font-size:17px;line-height:1.4}
+.guide th,.guide td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid #fff}
+.guide thead th,.guide thead td{border-top:0;padding-top:0;font-size:19px}
+.guide tbody th{font-weight:700;width:26%}
+.one thead{position:absolute;clip-path:inset(50%)}
+
+.dots{margin-top:16px;max-width:36em}
+.dots li{position:relative;padding:7px 0 7px 28px}
+.dots li::before{content:"";position:absolute;left:0;top:15px;width:11px;height:11px;border-radius:50%;background:var(--red)}
+.steps{counter-reset:n;margin:18px 0;max-width:36em}
+.steps li{counter-increment:n;position:relative;padding:9px 0 9px 44px}
+.steps li::before{content:counter(n);position:absolute;left:0;font-weight:800;font-size:1.35em;line-height:1.1}
+
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin-top:28px}
+.shots figure{margin:0}
+.shots img{width:100%;border:1px solid #fff;border-radius:clamp(8px,2vw,22px)}
+.shots figcaption{font-size:16px;line-height:1.3;margin-top:10px}
+
+footer [aria-current]{text-decoration:none;font-weight:700}
+
+@media(max-width:700px){
+  .guide table{font-size:16px}
+  .guide th,.guide td{padding-right:12px}
+  /* Many columns: each product becomes a block of its own. */
+  .wide,.wide tbody,.wide tr,.wide th,.wide td{display:block}
+  .wide thead{position:absolute;clip-path:inset(50%)}
+  .wide tr{border-top:1px solid #fff;padding:14px 0}
+  .wide tbody th{width:auto;border:0;padding:0 0 6px;font-size:20px}
+  .wide td{border:0;padding:3px 0}
+  .wide td::before{content:attr(data-label) ": ";font-weight:700}
+}
+
+/* Moving parts, see extras.js. None of them carries text that is needed. */
+.keys{display:flex;flex-wrap:wrap;gap:12px}
+.guide .keys button{min-height:48px;padding:0 22px;border:2px solid #fff;border-radius:24px;background:#000;color:#fff;font:700 17px/1 Atkinson,system-ui,sans-serif;cursor:pointer}
+.guide .keys [aria-pressed=true]{background:#fff;color:#000}
+
+.drop{display:block;position:relative;overflow:hidden;border:1px solid #fff;border-radius:clamp(8px,2vw,22px);cursor:pointer}
+.shots .drop img{border:0;border-radius:0}
+.drop .over{position:absolute;inset:0;height:100%}
+.drop i{position:absolute;right:12%;top:0;width:3px;height:14%;background:var(--red);transform:translateY(-100%)}
+.drop i::after{content:"";position:absolute;left:-7px;top:100%;width:17px;height:17px;border:3px solid var(--red);border-radius:50%}
+.drop.down .over,.drop.down i{display:none}
+.drop.play .over{animation:uncover 1.5s var(--late,0s) cubic-bezier(.5,0,.2,1) both}
+.drop.play i{animation:cord 1.5s var(--late,0s) cubic-bezier(.5,0,.2,1) both}
+.drop:not(.play) i{display:none}
+@keyframes uncover{to{clip-path:inset(100% 0 0)}}
+@keyframes cord{from{top:0;transform:none}to{top:101%;transform:none}}
+
+.sky{position:relative;height:clamp(260px,38vw,380px);margin-top:28px;border:1px solid #fff;border-radius:clamp(12px,2vw,22px);overflow:hidden;background:#000}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky>i{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.sky[data-lamp=white]>i{opacity:1;background:#fff}
+.sky[data-lamp=red]>i{opacity:1;background:radial-gradient(ellipse at 22% 110%,rgb(255 0 0/.75),transparent 62%)}
+.sky .keys{position:absolute;left:16px;bottom:16px}
+
+.slip{background:#fff;color:#000;font-weight:800;font-size:clamp(26px,5vw,44px);line-height:1.2;padding:1em .8em;margin-top:22px;border-radius:clamp(12px,2vw,22px);transition:background .5s}
+.slip b{color:var(--red);font-weight:inherit}.slip.lamp{background:var(--red)}
+.slip+.keys{margin-top:16px}
+
+.guide{position:relative}
+.cord{position:absolute;top:0;right:max(8vw,22px);width:64px;height:132px;padding:0;border:0;background:none;cursor:pointer}
+.cord::before{content:"";position:absolute;left:30px;top:0;width:4px;height:78px;background:var(--red)}
+.cord::after{content:"";position:absolute;left:10px;top:76px;width:44px;height:44px;border:7px solid var(--red);border-radius:50%}
+.cord.tug{animation:tug .45s}
+@keyframes tug{40%{transform:translateY(18px)}}
+.bulb{font-weight:700}.bulb:empty{display:none}
+html.lit,.lit body,.lit main,.lit footer{background:#fff;color:#000}
+.lit :is(th,td,tr,footer,.drop,.shots img){border-color:#000}
+.lit .guide .go .button{background:#000;color:#fff}
+
+.evening{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,5vw,56px);align-items:center;margin-top:clamp(36px,5vw,56px)}
+.clockview{position:relative;overflow:hidden;border:1px solid #fff;border-radius:22px}
+.clockview img{width:100%;transition:opacity .6s,filter .6s}
+.clockview .dark,.clockview .red{position:absolute;inset:0;opacity:0;padding:0;background:none}
+.clockview[data-now=warm] .white{filter:sepia(.55) saturate(1.5)}
+.clockview[data-now=dark] .dark,.clockview[data-now=red] :is(.dark,.red){opacity:1}
+.clockview.asleep img{filter:brightness(.12)}
+.evening label{font-weight:800;font-size:clamp(22px,3vw,34px);line-height:1.15}.evening output{font-variant-numeric:tabular-nums}
+.evening input{display:block;width:100%;margin:14px 0}
+.evening p{min-height:4.5em}
+
+.noir{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.slats{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:repeating-linear-gradient(174deg,transparent 0 26px,rgb(255 255 255/.2) 26px 52px)}
+.slats.on{animation:slats 3.4s ease-in-out}
+@keyframes slats{0%{opacity:0;transform:translateY(-60px)}30%,65%{opacity:1}100%{opacity:0;transform:translateY(60px)}}
+
+.glare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin-top:28px}
+.glare img{width:100%;height:clamp(110px,22vw,220px);object-fit:cover;border-radius:clamp(8px,2vw,22px);transition:filter .8s}
+.glare.dim img:first-child{filter:brightness(.4)}.glare.dim img:last-child{filter:brightness(.9)}
+.glare.closed img:first-child{filter:brightness(.04)}
+
+@media(max-width:700px){
+  .evening{grid-template-columns:minmax(0,1fr)}.clockview{max-width:220px}.evening p{min-height:3.2em}
+  .cord{right:14px;height:104px}.cord::before{height:50px}.cord::after{top:48px}
+}
+@media(prefers-reduced-motion:reduce){.slats.on,.cord.tug{animation:none}.slats.on{opacity:1}}
