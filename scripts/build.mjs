@@ -59,5 +59,15 @@ fs.writeFileSync('site/redshade.user.js', built.replace(head(...TEST), () => hea
 fs.copyFileSync('src/core/redfilter.js', 'site/redfilter.js');
 const { redFilter } = await import('../src/core/redfilter.js');
 if (!fs.readFileSync('site/style.css', 'utf8').includes(redFilter(100, true, false))) throw new Error('site/style.css: the red layer needs filter:' + redFilter(100, true, false));
+// Browsers keep style sheets and scripts for hours. On Cloudflare (it sets CF_PAGES) every reference gets
+// a stamp of the file's content, so an update shows at once. Never done locally: these files are committed.
+if (process.env.CF_PAGES) {
+  const { createHash } = await import('node:crypto');
+  const stamp = (page, files) => fs.writeFileSync(page, files.reduce((text, f) => text.replaceAll(`${f}"`, `${f}?v=${hash(f)}"`).replaceAll(`${f}'`, `${f}?v=${hash(f)}'`), fs.readFileSync(page, 'utf8')));
+  const hash = (f) => createHash('sha256').update(fs.readFileSync('site/' + f)).digest('hex').slice(0, 10);
+  const own = fs.readdirSync('site').filter((f) => /\.(css|js)$/.test(f) && !f.endsWith('.user.js'));
+  for (const f of own) if (f.endsWith('.js') && f !== 'redfilter.js') stamp('site/' + f, ['redfilter.js']);
+  for (const page of fs.readdirSync('site', { recursive: true }).filter((f) => f.endsWith('.html'))) stamp('site/' + page, own);
+}
 console.log('userscript', (fs.statSync('dist/dark-red-test.user.js').size / 1024).toFixed(0) + ' KB', 'fixes', subset.length);
 if (fs.existsSync('src/extension/background.js')) (await import('./build-extension.mjs')).default({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE });
