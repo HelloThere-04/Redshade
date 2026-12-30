@@ -26,6 +26,7 @@ Help: a greyed-out switch means Screen Time or an app blocker is locking it.
 
 ## How it is published
 - `npm run build` writes `site/redshade.user.js` (the test script, named "Redshade (preview)", with update addresses) and `site/redfilter.js`. Both are ignored by git, so Cloudflare Pages (project `redshade`) runs the build: Node 22, build command `npm run build`, output folder `site`.
+- On Cloudflare the build also adds `?v=<hash>` to every link to `style.css`, `site.js` and `redfilter.js`, so returning visitors never see new text with old styles. Changed pictures need a new file name.
 - Still to do: try the install by link once on a device.
 - Whoever still has "Dark and red mode (test)" in Userscripts must remove it, or both run.
 - `site/img/share.png` is a screenshot of the opening at 1200 x 630.
