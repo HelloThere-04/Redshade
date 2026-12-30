@@ -5,7 +5,7 @@
 - 72 real websites run on 27 December with 0.1.8, 63 of them comparable: no unreadable text; only an advert and a weather map stayed bright.
 - Tested on a real iPad and iPhone through the Userscripts app: dark mode, menu, methods.
 - The app and the extension compile with Xcode 27 (30 December). A file for sideloading comes out of every test build: `docs/SIDELOAD.md`.
-- Website written (`site/`), checked in Chromium at 390, 820 and 1280 px. Not published.
+- Website live at redshade.kindlab.app since 30 December, checked in Chromium at 390, 820 and 1280 px, not in real Safari.
 - App code, tip jar, thank-you, icons, workflow, setup guide.
 
 ## Not done, not tested
@@ -19,7 +19,7 @@
 2. Apple setup and the eight secrets: `docs/SETUP.md`.
 3. TestFlight build, then a few days of normal use. Turn Userscripts off while testing.
 4. The three tip products (CHF 2, 5, 10): `docs/SETUP.md`, part C.
-5. Publish the website: `docs/WEBSITE.md`, "Before publishing".
+5. Website: try the install by link on a device, look at it in real Safari (`docs/WEBSITE.md`).
 6. Before the App Store: privacy page, screenshots, PayPal link in the README, independent audit, rerun of the 72 websites.
 
 ## Open decisions
