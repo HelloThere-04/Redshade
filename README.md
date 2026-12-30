@@ -4,6 +4,8 @@ Dark mode for every website in Safari on iPhone and iPad, plus a red mode that t
 
 Free. No account, no ads, no tracking, no locked features. Leaving a tip in the app is optional and brings a second app icon, nothing else.
 
+**Firefox:** a version for computers and Android is built and tested on a computer, but not in the store yet. See [docs/FIREFOX.md](docs/FIREFOX.md).
+
 **Status:** in development. There is a test version for the Userscripts app, and a file for sideloading, but nothing on TestFlight or the App Store yet. See [docs/STATUS.md](docs/STATUS.md) and the [changelog](CHANGELOG.md).
 
 ## What it does
@@ -35,6 +37,8 @@ Everything stays on your device. The extension has no server. The only requests 
     node scripts/get-fixtures.mjs
     npm test                    # WebKit stress tests
     node tests/extension.mjs    # the finished extension
+    node tests/firefox.mjs      # the Firefox build in a real Firefox, 140 or later
+    npm run firefox             # the files for addons.mozilla.org, see docs/FIREFOX.md
     node tests/live.mjs         # live websites, compared with other methods
 
 The iPhone app is built by GitHub Actions, see `.github/workflows/ios.yml`. The name and bundle ID are in `config/app.json`.
@@ -45,4 +49,4 @@ The iPhone app is built by GitHub Actions, see `.github/workflows/ios.yml`. The 
 
 The dark mode engine and the list of site fixes come from [Dark Reader](https://github.com/darkreader/darkreader), copyright Dark Reader Ltd., MIT License, see [vendor/darkreader/LICENSE](vendor/darkreader/LICENSE). This project is not made or endorsed by Dark Reader Ltd.
 
-There is no licence for the rest of the code yet, so all rights are reserved.
+Everything else is under the [MIT License](LICENSE) too: use it, change it, share it.

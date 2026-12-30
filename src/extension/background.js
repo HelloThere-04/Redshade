@@ -7,7 +7,8 @@ import FIXES from 'virtual:fixes';
 const api = globalThis.browser ?? globalThis.chrome;
 const NATIVE = 'application.id';           // Safari always talks to our own app here
 const GUARD = 'guard';
-const native = (m) => api.runtime.sendNativeMessage(NATIVE, m).catch(() => null);
+// Only Safari has an app to talk to. Firefox has no such function here.
+const native = async (m) => api.runtime.sendNativeMessage?.(NATIVE, m).catch(() => null) ?? null;
 
 async function settings() {
   const { settings: s } = await api.storage.local.get('settings');
@@ -54,12 +55,14 @@ let pages = 0, timer = 0;
 const handlers = {
   'emb:fix': (m) => findFix(FIXES, m.url),
   'emb:read': (m) => read(m).catch(() => null),
+  // The address of the opened page, for frames that cannot see it themselves (Firefox).
+  'emb:top': (m, sender) => sender.tab?.url || null,
   // A bare number for the app's "pages darkened" line. No addresses are kept.
   'emb:darkened': () => { pages++; clearTimeout(timer); timer = setTimeout(() => { native({ type: 'count', add: pages }); pages = 0; }, 1500); },
 };
 api.runtime.onMessage.addListener((m, sender, reply) => {
   const f = handlers[m?.type];
   if (!f || sender.id !== api.runtime.id) return false;    // the engine sends messages of its own
-  Promise.resolve(f(m)).then((v) => reply(v ?? null), () => reply(null));
+  Promise.resolve(f(m, sender)).then((v) => reply(v ?? null), () => reply(null));
   return true;
 });

@@ -8,7 +8,12 @@
 - Website written (`site/`), checked in Chromium at 390, 820 and 1280 px. Not published.
 - App code, tip jar, thank-you, icons, workflow, setup guide.
 
+- Firefox build (`dist/firefox`) tested in Firefox 140 and 162 on Linux. Mozilla's checker finds no errors and no warnings. Listing text and package are ready: `docs/FIREFOX.md`.
+- MIT License for our own code.
+
 ## Not done, not tested
+- **Firefox for Android:** same engine, but nobody has tried it on a phone. Not submitted to addons.mozilla.org.
+- Chrome and Edge: waiting until there is some demand (decided 30 December 2026).
 - **The app has never run on a device.** It compiles, nothing more is known. Whether Safari shows the extension after sideloading is open.
 - Nothing is signed, and no build has gone to TestFlight. No secrets are set.
 - Only a device can show: white flash, Safari's toolbar colour, the real extension menu, battery, tips, the second icon after a new install.
@@ -20,7 +25,8 @@
 3. TestFlight build, then a few days of normal use. Turn Userscripts off while testing.
 4. The three tip products (CHF 2, 5, 10): `docs/SETUP.md`, part C.
 5. Publish the website: `docs/WEBSITE.md`, "Before publishing".
-6. Before the App Store: privacy page, screenshots, PayPal link in the README, independent audit, rerun of the 72 websites.
+6. Firefox: try it on an Android phone, then submit: `docs/FIREFOX.md`.
+7. Before the App Store: privacy page, screenshots, PayPal link in the README, independent audit, rerun of the 72 websites.
 
 ## Open decisions
 - **Name.** Redshade is the working name, Embershade the alternative. Still to do: trademark search on Swissreg and TMview. A Linux tool for night-time screen colours is also called Redshade (first release 23 December 2026). The bundle ID `app.kindlab.darkred` does not contain the name, so a change is cheap.

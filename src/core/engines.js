@@ -7,19 +7,33 @@ export const GUARD_CSS = GUARD_CSS_TEXT('html');
 // Dark Reader hides its own sheets from the page. Keep the original accessor.
 const native = Object.getOwnPropertyDescriptor(Document.prototype, 'adoptedStyleSheets')
   || Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Document.prototype), 'adoptedStyleSheets');
-const adopted = () => [...(native ? native.get.call(document) : document.adoptedStyleSheets)];
-const adopt = (list) => { if (native) native.set.call(document, list); else document.adoptedStyleSheets = list; };
+const live = () => (native ? native.get.call(document) : document.adoptedStyleSheets);
+// Firefox keeps extension scripts and the page apart: the page's list takes only sheets that
+// were made in the page's own world, and it is changed in place instead of being replaced.
+export const isFirefox = typeof XPCNativeWrapper === 'function';
+const pageWorld = isFirefox ? window.wrappedJSObject : null;
+const list = () => (pageWorld ? live().wrappedJSObject ?? live() : live());
+const adopted = () => [...list()];
+const newSheet = () => new (pageWorld || window).CSSStyleSheet();
+const adopt = (s) => { if (pageWorld) list().push(s); else { const l = [...adopted(), s]; if (native) native.set.call(document, l); else document.adoptedStyleSheets = l; } };
+const drop = (s) => {
+  if (pageWorld) { const l = list(), i = l.indexOf(s); if (i >= 0) l.splice(i, 1); return; }
+  const l = adopted().filter((x) => x !== s); if (native) native.set.call(document, l); else document.adoptedStyleSheets = l;
+};
+
+// In Firefox the engine takes our sheets for the page's own and recolours them. Its own mark keeps it away.
+const MINE = '#__darkreader__emb', mark = isFirefox ? MINE + '{}' : '';
 
 // A style that also works on sites whose security policy blocks <style> elements.
 export class Sheet {
   constructor(name) { this.name = name; }
   set(css) {
     if (!this.s) {
-      try { this.s = new CSSStyleSheet(); } catch { this.s = null; }
+      try { this.s = newSheet(); } catch { this.s = null; }
     }
     if (this.s) {
-      this.s.replaceSync(css);
-      if (!adopted().includes(this.s)) adopt([...adopted(), this.s]);
+      this.s.replaceSync(mark + css);
+      if (!adopted().includes(this.s)) adopt(this.s);
       this.s.disabled = false;
     } else {
       this.el ||= Object.assign(document.createElement('style'), { className: 'emb-' + this.name });
@@ -28,10 +42,10 @@ export class Sheet {
     }
     this.active = true;
   }
-  keep() { if (this.active && this.s && !adopted().includes(this.s)) adopt([...adopted(), this.s]); }
+  keep() { if (this.active && this.s && !adopted().includes(this.s)) adopt(this.s); }
   toggle(on) { if (this.s) this.s.disabled = !on; else if (this.el?.sheet) this.el.sheet.disabled = !on; }
   clear() {
-    if (this.s) adopt(adopted().filter((x) => x !== this.s));
+    if (this.s) drop(this.s);
     this.el?.remove(); this.active = false;
   }
 }
@@ -132,7 +146,7 @@ export function withoutTheme(fn) {
   const mine = [];
   for (const s of adopted()) {
     let t = ''; try { t = s.cssRules[0]?.selectorText || ''; } catch { /* foreign */ }
-    if (t.startsWith('#__darkreader') && !s.disabled) { s.disabled = true; mine.push(s); }
+    if (t.startsWith('#__darkreader') && !t.startsWith(MINE) && !s.disabled) { s.disabled = true; mine.push(s); }
   }
   const g = guard.active, f = sheet.active;
   if (g) guard.toggle(false);

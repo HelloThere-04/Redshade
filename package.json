@@ -1,17 +1,18 @@
 {
   "name": "redshade",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node tests/run.mjs"
+    "test": "npm run build && node tests/run.mjs",
+    "firefox": "npm run build && node scripts/package-firefox.mjs"
   },
   "keywords": [],
   "author": "",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
     "darkreader": "^4.9.135"
   },
@@ -19,7 +20,8 @@
     "bootstrap": "^5.3.9",
     "esbuild": "^0.28.2",
     "pdfjs-dist": "^6.5.438",
-    "playwright": "^1.66.1"
+    "playwright": "^1.66.1",
+    "puppeteer-core": "^26.3.0"
   },
   "type": "module",
   "private": true

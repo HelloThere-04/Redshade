@@ -2,6 +2,10 @@
 
 All versions so far are test versions for the Userscripts app. Nothing has been released on TestFlight or the App Store yet.
 
+## 0.1.12 (30 December 2026)
+- First Firefox version, for computers and Android: `docs/FIREFOX.md`. Not in the store yet, and not tried on an Android phone.
+- Our own code is open source now, under the MIT License.
+
 ## 0.1.11 (30 December 2026)
 - The iPhone and iPad app compiles for the first time, and there is a file for sideloading it: `docs/SIDELOAD.md`.
 - The app finds its extension and the shared storage when a sideloading tool has renamed them.
