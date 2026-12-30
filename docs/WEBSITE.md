@@ -4,12 +4,12 @@ A small, compact landing page at **redshade.kindlab.app**. English. Status: live
 
 ## What it must do
 - Show in one scroll what the extension does.
-- Make very clear that it is **free forever**: 0 francs, 0 ads, 0 trackers, 0 accounts. An optional tip in the app is the only money.
+- Make very clear that it is **free forever**: 0 cost, 0 ads, 0 trackers, 0 accounts. An optional tip in the app is the only money.
 - Explain how to install the preview before the App Store version exists.
 
 ## Idea: the page is the demonstration
 1. **The blind.** The page opens white and glaring: "The web at midnight / is too bright." While scrolling, a black blind with a pull ring comes down over it as far as the picture ("is dark now."; dark mode leaves pictures alone, and a ring sliding over an unchanged picture looked like a bug), then a red one ("is red."). Technically three identical layers of the first screen, cut with `clip-path` along the moving edge. The red layer uses the real filter from `src/core/redfilter.js`. The ring can be dragged.
-2. **The zero.** A bright sun; a black disc slides in front of it until only a ring is left: a 0. Beside it the words change while scrolling: 0 francs, 0 ads, 0 trackers, 0 accounts. At the end the ring is pure red. Heading: "Free forever."
+2. **The zero.** A bright sun; a black disc slides in front of it until only a ring is left: a 0. Beside it the words change while scrolling: 0 cost, 0 ads, 0 trackers, 0 accounts. At the end the ring is pure red. Heading: "Free forever."
 3. **Try it.** A small sample page with the real controls: dark mode, red slider, soft or amber text, dim bright pictures.
 4. **Install the preview** (below).
 5. **Good to know**: three short, honest limits, then links to GitHub and privacy.
