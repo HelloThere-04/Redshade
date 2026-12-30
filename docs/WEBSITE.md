@@ -41,7 +41,6 @@ Static HTML in `site/`, styled by `pages.css`: `facts/`, `red-mode/`, `safari-da
 What to change when:
 | Event | Change |
 |---|---|
-| Licence merged | `facts/`: "Source code" becomes open source, MIT License |
 | Firefox version in the store | `facts/` (runs on, Chrome and Android answer), `dark-reader-alternative/`, `operatingSystem` in the structured data |
 | App Store release | status, buttons and "Not yet, preview only" on all pages, `downloadUrl` in the structured data |
 | New name | everything, plus redirects |
