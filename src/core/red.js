@@ -57,6 +57,6 @@ export function setRed(o) {
   if (o.method !== 'svg') svg?.remove();
   const base = o.inverted ? flipFor(o.softText) + ' ' : '';
   // Dialogs, menus and full-screen elements are drawn outside the page's own filter.
-  sheet.set(`@media screen{html:root{filter:${base}${f}!important}html:root :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${base}${f}!important}html:root :fullscreen{filter:${f}!important}html:root [data-emb-ui=panel]{--emb-ink:${tone([241, 235, 232], o.amount)};--emb-line:${tone([58, 50, 51], o.amount)};--emb-key:${tone([200, 64, 44], o.amount)};--emb-on:${o.amount > 60 ? '#000' : '#fff'};--emb-sun:${tone([239, 230, 225], o.amount)}}}`);
+  sheet.set(`@media screen{html:root{filter:${base}${f}!important}html:root :is(dialog:modal,[popover]:popover-open):not([data-emb-ui]){filter:${base}${f}!important}html:root :fullscreen{filter:${f}!important}html:root [data-emb-ui=panel]{--emb-ink:${tone([241, 235, 232], o.amount)};--emb-line:${tone([58, 50, 51], o.amount)};--emb-key:${tone([200, 64, 44], o.amount)};--emb-on:${o.amount > 60 ? '#000' : '#fff'};--emb-sun:${tone([239, 230, 225], o.amount)};--emb-bar:${tone([140, 131, 127], o.amount)}}}`);
 }
 export const keepRed = () => sheet.keep();
