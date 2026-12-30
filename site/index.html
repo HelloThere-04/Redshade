@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-top="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -60,7 +60,7 @@
     <div class="sun" aria-hidden="true"><div class="moon"></div></div>
     <div class="words">
       <ul>
-        <li><b>0</b> francs</li>
+        <li><b>0</b> cost</li>
         <li><b>0</b> ads</li>
         <li><b>0</b> trackers</li>
         <li><b>0</b> accounts</li>
@@ -101,25 +101,24 @@
   <div class="intro">
     <h2>Install the preview</h2>
     <p>The app is not in the App Store yet. Until then Redshade runs inside Userscripts, a free app that adds scripts to Safari.</p>
-    <a class="button" href="redshade.user.js">Open the preview</a>
   </div>
   <ol>
     <li>Install <a href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts from the App Store</a>. Open it once and choose a folder.</li>
     <li>In Settings, go to Apps, Safari, Extensions, Userscripts. Switch it on and allow all websites.</li>
-    <li>Come back to this page in Safari and tap <b>Open the preview</b>. You will see a page full of code.</li>
-    <li>Tap the page menu next to the address, then Userscripts, then the prompt to install.</li>
+    <li>Come back here in Safari and open the script. <b>It looks like a page of code, and that is right.</b> The first lines tell you what to tap.
+      <a class="button" href="redshade.user.js">Open the script</a></li>
+    <li>Tap <b>&lt;/&gt;</b> next to the address, then the prompt to install. On iPhone, Userscripts is in the page menu there.</li>
     <li>Reload any website. The round button is at the bottom right.</li>
   </ol>
   <p class="help"><b>Is the switch greyed out?</b> Screen Time or an app blocker is locking it. Pause that, switch Userscripts on, then start it again.</p>
 </section>
 
 <section class="limits">
-  <h2>What it can’t do</h2>
+  <h2>Good to know</h2>
   <ul>
-    <li><b>Stop every flash.</b> Safari decides when an extension may start. A short white flash can still happen, above all right after Safari opens.</li>
-    <li><b>Change Safari itself.</b> Its own pages, its menus and the full-screen video player stay as they are.</li>
-    <li><b>Make red easy to read.</b> Red on black has a contrast of 5.25 to 1 at most, so grey text looks faint.</li>
-    <li><b>Get every website right.</b> Some need a fix of their own. <a href="https://github.com/HelloThere-04/Redshade/issues">Send the address</a> and it can be added.</li>
+    <li><b>Pure red is dim.</b> That is the point at night, but grey text gets faint. Move the slider back a little and it is easier to read.</li>
+    <li><b>Some pages are stubborn.</b> <a href="https://github.com/HelloThere-04/Redshade/issues">Send the address</a> and it can get a fix of its own.</li>
+    <li><b>Safari stays Safari.</b> No extension can recolour its menus, and a page can flash white for a moment before any extension starts.</li>
   </ul>
 </section>
 </main>
