@@ -12,7 +12,7 @@ A small, compact landing page at **redshade.kindlab.app**. English. Status: live
 ## Idea: the page is the demonstration
 1. **The blind.** The page opens white and glaring: "The web at midnight / is too bright." While scrolling, a black blind with a pull ring comes down over it as far as the picture ("is dark now."; dark mode leaves pictures alone, and a ring sliding over an unchanged picture looked like a bug), then a red one ("is red."). Technically three identical layers of the first screen, cut with `clip-path` along the moving edge. The red layer uses the real filter from `src/core/redfilter.js`. The ring can be dragged.
 2. **The zero.** A bright sun; a black disc slides in front of it until only a ring is left: a 0. Beside it the words change while scrolling: 0 cost, 0 ads, 0 trackers, 0 accounts. At the end the zero closes to a red moon, with the heading "Free forever." in red (a zero beside it read like "0 free forever").
-3. **Try it.** A small sample page with the real controls: dark mode, red slider, soft or amber text, dim bright pictures.
+3. **Try it.** A small sample page with the real controls: dark mode, red slider, soft or amber text, dim bright pictures. The newspaper is made up, but its article is true: every fact links to its source.
 4. **Yours in three moves** (installing the preview, below). One big black picture per move: an app with an arrow, a switch that flips on while it scrolls into view, and `</>`. The round button sits at the bottom right, where it sits on every website.
 5. **Good to know**: three short, honest limits, then links to GitHub and privacy.
 
