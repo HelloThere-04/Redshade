@@ -2,6 +2,11 @@
 
 All versions so far are test versions for the Userscripts app. Nothing has been released on TestFlight or the App Store yet.
 
+## 0.1.13 (31 December 2026)
+- Pictures no longer flash bright while a page loads. The page stays black until everything is in place, for half a second at most and shorter on fast pages.
+- Red mode and "Dim bright pictures" apply from the start on slow pages too. Before, they could come up to a second late.
+- With "Dim bright pictures" on, a picture that arrives late starts dimmed instead of bright.
+
 ## 0.1.12 (30 December 2026)
 - First Firefox version, for computers and Android: `docs/FIREFOX.md`. Not in the store yet, and not tried on an Android phone.
 - Our own code is open source now, under the MIT License.

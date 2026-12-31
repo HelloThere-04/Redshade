@@ -25,8 +25,9 @@ const drop = (s) => {
 const MINE = '#__darkreader__emb', mark = isFirefox ? MINE + '{}' : '';
 
 // A style that also works on sites whose security policy blocks <style> elements.
+const ours = new Set();
 export class Sheet {
-  constructor(name) { this.name = name; }
+  constructor(name) { this.name = name; ours.add(this); }
   set(css) {
     if (!this.s) {
       try { this.s = newSheet(); } catch { this.s = null; }
@@ -50,7 +51,7 @@ export class Sheet {
   }
 }
 
-export const guard = new Sheet('guard');
+export const guard = new Sheet('guard'), cover = new Sheet('cover');
 
 const soft = new Sheet('soft');
 const TITLES = 'h1,h2,h3,[role=heading]';
@@ -70,8 +71,13 @@ export const dynamic = {
   name: 'dynamic',
   start(fix, { text = 'normal' } = {}) {
     if (!fetcher) DR.setFetchMethod((u) => fetch(u));
+    // Red and dimming are already there. The engine would take them for the page's own sheets
+    // and recolour them, so they step aside until it has started. Nothing is painted in between.
+    const mine = [...ours].filter((x) => x.active && x.s && adopted().includes(x.s));
+    mine.forEach((x) => drop(x.s));
     DR.enable({ brightness: 100, contrast: 100, sepia: 0, darkSchemeBackgroundColor: BG, darkSchemeTextColor: TEXT[text].fg }, fix);
     softText(text, true);
+    mine.forEach((x) => x.keep());
   },
   stop() {
     soft.clear();

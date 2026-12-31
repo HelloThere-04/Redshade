@@ -26,6 +26,9 @@ async function handle(req, res) {
   }
   if (p === '/slow.css') { await wait(500); return send('body{background:#fff;color:#111}h1{color:#224}', 'text/css'); }
   if (p === '/slow') { res.writeHead(200, { 'content-type': MIME['.html'] }); res.write('<!doctype html><html><head><title>slow</title><link rel=stylesheet href=/slow.css></head>'); await wait(250); res.write('<body><h1>Slow page</h1>' + '<p>Some text that arrives slowly over the network.</p>'.repeat(8)); await wait(300); return res.end('<p>Last part.</p></body></html>'); }
+  // Text and script first, bright pictures later: one with the page, one long after it.
+  if (p === '/late.png') { await wait(+u.searchParams.get('ms') || 0); return send(IMG.scan, 'image/png'); }
+  if (p === '/pictures') { res.writeHead(200, { 'content-type': MIME['.html'] }); res.write('<!doctype html><html><head><title>pictures</title><style>body{margin:0;background:#fff}img{display:block;width:100%;height:240px}</style></head><body><img src="/img/scan.png"><img src="/late.png?ms=150">' + '<p>Text.</p>'.repeat(3)); await wait(+u.searchParams.get('rest') || 0); return res.end('<img src="/late.png?ms=900"><img src="/missing.png" alt="gone"><img src="/img/scan.png" style="width:20px;height:20px"></body></html>'); }
   if (p.startsWith('/x/')) { res.setHeader('access-control-allow-origin', '*'); }
   const f = path.join(root, 'pages', p.replace(/^\/x/, ''));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return res.writeHead(404), res.end();
