@@ -1,7 +1,7 @@
-import { webkit } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { PNG } from './png.mjs'; import { serve } from './server.mjs';
+import * as pw from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { PNG } from './png.mjs'; import { serve } from './server.mjs';
 export const code = fs.readFileSync(path.join(import.meta.dirname, 'out/under-test.js'), 'utf8');
 export async function open() {
-  const srv = await serve(), b = await webkit.launch();
+  const srv = await serve(), b = await pw[process.env.BROWSER || 'webkit'].launch({ executablePath: process.env.BROWSER_PATH });
   // pages need the two server addresses
   const fix = async (route) => { const r = await route.fetch(); let t = await r.text(); t = t.replaceAll('__A__', srv.a).replaceAll('__B__', 'https://cdn.example'); await route.fulfill({ response: r, body: t }); };
   async function page(url, { settings = {}, lab = null, system = 'light', delay = 15, inject = true, w = 390, h = 760, settle = 2300, raw = null } = {}) {

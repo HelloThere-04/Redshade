@@ -10,6 +10,8 @@ const sheet = new Sheet('images');
 const DIM = [4, 5, 6, 7, 8, 9].map((n) => `img[data-emb-dim="${n}"]{--emb-dim:.${n}}`).join('');
 const CSS = DIM + 'img[data-emb-dim]{filter:brightness(var(--emb-dim))!important}html[data-emb-filter] img[data-emb-dim]{filter:brightness(var(--emb-dim)) invert(1) hue-rotate(180deg)!important}html[data-emb-filter] :is([style*="background"][style*="url("],[data-emb-bg]) img[data-emb-dim]{filter:brightness(var(--emb-dim))!important}html:not([data-emb-filter]) :is(img,svg)[data-emb-logo],html:not([data-emb-filter]) canvas[data-emb-canvas]{filter:invert(1) hue-rotate(180deg) brightness(var(--emb-soft,1))!important}';
 const N = 32, seen = new WeakMap(), results = new Map();
+let judging = 0;
+export const imagesBusy = () => judging > 0;
 let io = null, mo = null, opts = { dim: false, logos: false, canvas: false }, load = null, canvasTimer = 0;
 
 // Glare 0..255 (average, but the brightest third counts double) -> tenths of brightness
@@ -101,15 +103,18 @@ const laterCanvas = () => { if (!canvasTimer) canvasTimer = setTimeout(() => { c
 const logoSized = (r, src) => r.height <= 140 && r.width <= 420 && /\.(svg|png|webp|gif)([?#]|$)|^data:image\/(svg|png|webp)|^blob:/i.test(src);
 async function check(img) {
   const src = img.currentSrc || img.src;
-  if (!src || seen.get(img) === src || !img.complete || !img.naturalWidth) return;
+  if (!src || seen.get(img) === src || !img.complete) return;
+  if (!img.naturalWidth) { img.removeAttribute('data-emb-dim'); return; }   // broken: its text stays readable
   const r = img.getBoundingClientRect();
   if (r.width < 12 || r.height < 12) return;
   const maybeLogo = opts.logos && logoSized(r, src), maybeDim = opts.dim && r.width >= 40 && r.height >= 40;
-  if (!maybeLogo && !maybeDim) return;
+  if (!maybeLogo && !maybeDim) { img.removeAttribute('data-emb-dim'); return; }
   seen.set(img, src);
   let k = results.get(src);
   if (!k) {
-    try { const d = await pixels(img); k = d ? classify(d) : { dim: 7 }; } catch { k = { dim: 7 }; }   // not readable: a little
+    judging++;
+    try { const d = await Promise.race([pixels(img), new Promise((r) => setTimeout(r, 4000, null))]); k = d ? classify(d) : { dim: 7 }; } catch { k = { dim: 7 }; }   // not readable: a little
+    judging--;
     if (results.size > 500) results.clear();
     results.set(src, k);
   }
@@ -117,9 +122,17 @@ async function check(img) {
   if (k.dim && maybeDim) img.setAttribute('data-emb-dim', k.dim); else img.removeAttribute('data-emb-dim');
 }
 
+// A picture can only be judged once it is loaded, and by then it is on the screen. So it starts
+// at the darkest level, or at its own one if that is known, and check() sets the right one.
+function hold(img) {
+  if (!opts.dim) return;
+  const k = results.get(img.srcset ? img.currentSrc : img.src);
+  if (!k) img.setAttribute('data-emb-dim', 4); else if (k.dim) img.setAttribute('data-emb-dim', k.dim);
+}
+const meet = (img) => { if (!img.hasAttribute('data-emb-dim')) hold(img); io.observe(img); };
 function add(root) {
-  if (root.nodeName === 'IMG') io.observe(root);
-  root.querySelectorAll?.('img').forEach((i) => io.observe(i));
+  if (root.nodeName === 'IMG') meet(root);
+  root.querySelectorAll?.('img').forEach(meet);
 }
 export function setImages(o, loader) {
   load = loader;
@@ -129,16 +142,16 @@ export function setImages(o, loader) {
   opts = o;
   if (!o.dim && !o.logos) { stopImages(); if (!o.canvas) sheet.clear(); return; }
   sheet.set(CSS);
-  if (changed) { stopWatching(); document.querySelectorAll('[data-emb-dim],[data-emb-logo]').forEach((e) => { e.removeAttribute('data-emb-dim'); e.removeAttribute('data-emb-logo'); seen.delete(e); }); }
+  if (changed) { stopWatching(); document.querySelectorAll('img').forEach((e) => { if (!o.dim) e.removeAttribute('data-emb-dim'); e.removeAttribute('data-emb-logo'); seen.delete(e); }); }
   if (io) return;
   io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { if (e.target.complete) check(e.target); } }, { rootMargin: '300px' });
-  mo = new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'attributes') { seen.delete(m.target); check(m.target); } else m.addedNodes.forEach((n) => n.nodeType === 1 && add(n)); } });
+  mo = new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'attributes') { if (m.target.nodeName !== 'IMG') continue; seen.delete(m.target); hold(m.target); check(m.target); } else m.addedNodes.forEach((n) => n.nodeType === 1 && add(n)); } });
   mo.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset'] });
-  document.addEventListener('load', onLoad, true);
+  for (const n of ['load', 'error']) document.addEventListener(n, onLoad, true);
   add(document);
 }
 const onLoad = (e) => { if (e.target?.nodeName === 'IMG') check(e.target); };
-function stopWatching() { io?.disconnect(); mo?.disconnect(); io = mo = null; document.removeEventListener('load', onLoad, true); }
+function stopWatching() { io?.disconnect(); mo?.disconnect(); io = mo = null; for (const n of ['load', 'error']) document.removeEventListener(n, onLoad, true); }
 function stopImages() {
   stopWatching();
   document.querySelectorAll('[data-emb-dim],[data-emb-logo]').forEach((e) => { e.removeAttribute('data-emb-dim'); e.removeAttribute('data-emb-logo'); seen.delete(e); });

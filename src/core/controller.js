@@ -1,9 +1,10 @@
 import { clean, effective, DEFAULTS, pageHost, siteMode, wantsDark, today } from './settings.js';
-import { guard, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
+import { COVER_CSS, COVER_MS } from './guard.js';
+import { guard, cover, GUARD_CSS, dynamic, filter, busy, stylesAllowed, withoutTheme, setFetch } from './engines.js';
 import { looksDark, pageIsDark, saysLight, sampleGrid, sampleText, lightArea } from './measure.js';
 import { setRed, keepRed } from './red.js';
 import { ownTheme } from './sitetheme.js';
-import { setImages, keepImages } from './images.js';
+import { setImages, keepImages, imagesBusy } from './images.js';
 
 const HINT = '__emb';
 const readHint = () => { try { return JSON.parse(sessionStorage.getItem(HINT)) || {}; } catch { return {}; } };
@@ -61,6 +62,12 @@ export function start(platform) {
     if (top) writeHint({ e: st.engine, n: st.native, w: wants(), tap: readHint().tap });
   }
 
+  // Red and dimming do not depend on the engine, so they do not wait for the first look.
+  function early() {
+    if (top) setRed({ amount: st.settings.red, darkPage: true, softText: false, inverted: false, method: platform.redMethod?.() || 'css', strip: st.settings.red > 0, pageColor: [0, 0, 0] });
+    if (st.settings.dim) setImages({ dim: true, logos: false, canvas: false }, platform.loadImage);
+  }
+
   function choose() {
     const pin = st.settings.pins[host];
     if (pin) return [pin, 'chosen by you'];
@@ -81,7 +88,7 @@ export function start(platform) {
       else run(null, own.active() ? 'own theme' : 'site is already dark');
       return;
     }
-    if (!st.looked && !isPdf && !st.engine) { guard.set(GUARD_CSS); st.waiting = true; return; }
+    if (!st.looked && !isPdf && !st.engine) { guard.set(GUARD_CSS); st.waiting = true; early(); return; }
     const [e, why] = choose();
     run(e, why);
   }
@@ -220,6 +227,14 @@ export function start(platform) {
   const hint = readHint();
   st.wasDark = !!hint.n;
   if (hint.w !== false) guard.set(GUARD_CSS);   // paint dark before anything else
+  // Black cover while the page starts. Lifted as soon as everything is in place, at the latest after COVER_MS.
+  if (top && !isPdf && hint.w !== false) {
+    cover.set(COVER_CSS);
+    const lift = () => { if (!cover.active) return; cover.clear(); clearInterval(iv); note('cover lifted'); };
+    const iv = setInterval(() => { if (st.looked && !imagesBusy()) lift(); }, 40);
+    setTimeout(lift, COVER_MS);
+    st.lift = lift;
+  }
   // The last page here was dark by itself: let go as soon as this one shows a dark background too.
   if (hint.n) (function peek() {
     if (st.looked || !st.waiting && st.engine) return;
@@ -233,6 +248,7 @@ export function start(platform) {
     try { s = await platform.load(); } catch (e) { note('settings not readable: ' + e); }
     st.settings = effective(clean(s));
     st.fix = await Promise.race([fix, new Promise((r) => setTimeout(r, 150, null))]);
+    if (!wants()) st.lift?.();
     apply('boot');
     fix.then((f) => { if (f && !st.fix) { st.fix = f; if (st.engine === 'dynamic') run('dynamic', st.why); } });
   })();

@@ -32,7 +32,7 @@ Order of methods for a page (`src/core/controller.js`):
 | `src/core/measure.js` | is the page dark, light, readable? |
 | `src/core/red.js`, `redfilter.js` | red mode as a CSS filter chain, faint edge lines for Safari's toolbar colour, `onTop` |
 | `src/core/images.js` | dimming by glare, dark logos, white canvases, background pictures |
-| `src/core/guard.js` | dark first paint against the white flash |
+| `src/core/guard.js` | dark first paint against the white flash, black cover while a page starts (500 ms at most) |
 | `src/ui/panel.js` | the menu, English and German, used by the popup and the test script |
 | `src/extension/` | background, content script, popup, the same source for Safari and Firefox |
 | `src/userscript/main.js` | test version for the Userscripts app: round button, drag, hide at the edge |
@@ -69,4 +69,5 @@ Every visible change gets a line in `CHANGELOG.md` and a new version in `package
 - **Firefox keeps extension scripts and the page apart.** The page's `adoptedStyleSheets` takes only sheets made in the page's world, and an array of the page must not call a function of ours: copy it first. Dark Reader's library got this wrong, the build repairs it.
 - **Firefox draws the page's scroll bar outside the page's filters**, so red mode sets `scrollbar-color`.
 - **`100vh` is taller than the visible page on iPad.** Use `100dvh`.
+- **Red and dimming must not wait for the first look at the page.** On slow pages that came up to a second late. A picture starts at the darkest level until it is judged (`hold` in `images.js`). Our sheets are then there before Dark Reader, which would recolour them: `dynamic.start` takes them out while it starts.
 - **Greyed-out extension switch in iOS Settings:** Screen Time or an app blocker is locking it.

@@ -1,5 +1,5 @@
 import fs from 'node:fs'; import path from 'node:path';
-import { GUARD_CSS_TEXT } from '../src/core/guard.js';
+import { GUARD_CSS_TEXT, COVER_FIRST } from '../src/core/guard.js';
 // Two builds from the same source: dist/extension for Safari, dist/firefox for Firefox on computers and Android.
 export default async function (a) { await make(a, 'dist/extension', false); await make(a, 'dist/firefox', true); }
 async function make({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE }, out, firefox) {
@@ -8,7 +8,7 @@ async function make({ build, common, virtual, quiet, fixes, cfg, pkg, NOTICE }, 
   await build({ ...o, entryPoints: ['src/extension/content.js'], outfile: out + '/content.js', plugins: [quiet] });
   await build({ ...o, entryPoints: ['src/extension/background.js'], outfile: out + '/background.js', plugins: [virtual(fixes)] });
   await build({ ...o, entryPoints: ['src/extension/popup.js'], outfile: out + '/popup.js', banner: {} });
-  const guard = GUARD_CSS_TEXT('html:not([data-emb-js])');
+  const early = 'html:not([data-emb-js])', guard = GUARD_CSS_TEXT(early) + COVER_FIRST(early);
   fs.writeFileSync(out + '/guard.css', guard); fs.writeFileSync(out + '/guard-system.css', `@media (prefers-color-scheme:dark){${guard}}`);
   fs.writeFileSync(out + '/popup.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><style>html,body{margin:0;background:#000;min-width:320px}</style></head><body><script src="popup.js"></script></body></html>');
   fs.writeFileSync(out + '/LICENSE-DarkReader.txt', NOTICE);
